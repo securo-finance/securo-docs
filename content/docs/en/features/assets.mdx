@@ -93,7 +93,11 @@ A Real Estate asset can have **loans secured against it**. Link a [loan account]
 
 ## Portfolio Value
 
-At the top of the page, the **Portfolio Value** chart shows your total asset value over time as a stacked area chart. Toggle between **By Wallet** and **By Asset** to change how the value is broken down.
+At the top of the page, the **Portfolio Value** chart shows your total asset value over time. It opens on the **Total** view: one area for what your holdings are worth and a dashed line for the **Net invested**, the money you put in (buys and fees, minus what sales brought in, each at its own day's exchange rate). Under the total, the header shows the **Net invested** and the **Gain/Loss**, the value minus the net invested. Net invested can go below zero once sales have brought in more than you put in.
+
+Switch to **By Wallet** or **By Asset** to break the value down. In **Stacked** mode the net invested line shows there too; in **Lines** mode it is left out, since each line has its own scale. The line, the header and the tooltip follow the active [collection](/docs/features/collections).
+
+Pick the period above the chart: **3M**, **6M**, **YTD**, **1Y**, **3Y**, **5Y** or **All** (the default). The chart, the net invested and the gain or loss then cover only that period, and the browser remembers your choice for the next visit.
 
 Market-priced assets are re-quoted on a schedule. To do it now, click **Refresh prices** in the page header: every market-priced asset of the workspace is quoted again, and a message says how many prices were updated and how many had no new quote. If the market data source starts rate-limiting, the prices already updated are kept; try again in a minute.
 

@@ -42,6 +42,12 @@ Remover um membro revoga o acesso ao workspace, mas nunca exclui a conta de usu�
 
 Um workspace também pode ser operado por alguém que não é membro comum: um **administrador externo** com direitos efetivos de proprietário. O workspace exibe um aviso de "Administrado externamente" para que esse arranjo fique sempre claro. Serve para qualquer situação em que você quer que alguém de confiança mantenha as contas em ordem enquanto o workspace continua sendo seu.
 
+## Workspaces Suspensos
+
+Um administrador da instância pode suspender um workspace, e reativá-lo depois, na seção **Espaços de trabalho** das **Configurações Admin**. Cada mudança pede um motivo, fica registrada no [registro de acesso](/pt-BR/docs/features/security#ações-de-administrador-e-o-registro-de-acesso), e os proprietários do workspace podem lê-la lá.
+
+Enquanto um workspace está suspenso, os membros veem um aviso e continuam podendo ler e exportar tudo o que há nele, mas ninguém consegue alterar nada, nem o proprietário. Isso inclui renomear, adicionar membros e mudar papéis, e os agentes de IA e as ferramentas MCP seguem a mesma regra. As sincronizações de bancos e de plugins, as transações recorrentes, as faturas agendadas e a atualização de preços dos ativos param para ele. Sair do workspace, remover um membro e arquivá-lo continuam possíveis, e a suspensão vale só para aquele workspace: o proprietário segue usando os outros. Depois de reativado, as transações recorrentes e as faturas agendadas recuperam os períodos que ficaram para trás.
+
 ## O Que Fica Separado
 
 Os dados nunca vazam entre workspaces: contas, transações, categorias, regras, orçamentos, metas, conexões bancárias e relatórios são todos limitados ao workspace ativo. Sua conta de usuário, credenciais de login e preferências pessoais são suas em todos eles.
