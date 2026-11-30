@@ -31,6 +31,8 @@ To create a wallet, click **+ New Wallet**. You can also create one inline while
 
 To change the order of your wallets, drag a wallet by its handle (with the mouse, by touch or with the keyboard), or open the wallet's menu and pick **Move up** or **Move down**; the same menu holds **Edit** and **Delete**. The order is saved for the whole workspace. When a collection filter hides some wallets, reordering the visible ones leaves the hidden ones in their places. A new wallet goes to the end of the list.
 
+Holdings can be reordered the same way inside a wallet, or among the ungrouped ones: drag a row by its handle, or pick **Move up** or **Move down** in its menu. With the mouse you can also pick up a holding row or a wallet header from any empty part of it, not only the handle; the text stays selectable and a click still expands the row. Holdings the page doesn't show (sold or archived) keep their places, and a new holding, or one moved to another wallet, goes to the end of that wallet.
+
 ## Adding an Asset
 
 Click **+ Add Asset** and fill in the asset's **name**, **type**, **currency**, and optionally a **wallet**. You can also record a **purchase date** and **purchase price** so Securo can calculate your gain or loss.
@@ -46,6 +48,8 @@ The most important choice is the **valuation method**, which determines how the 
 | **Market Price** | You enter a **ticker** (e.g., `AAPL`, `BTC-USD`, `PETR4.SA`) and a **quantity**. Securo fetches the live price and keeps the value current. Best for stocks, ETFs, and crypto. |
 
 For market-price assets, Securo shows a live quote preview as you type the ticker, and refreshes prices automatically each day.
+
+The Assets page shows each asset's value as of today, like the dashboard, [Net Worth](/docs/features/net-worth) and [goals](/docs/features/goals): a valuation you enter with a future date stays out of the current value until that date.
 
 ## Buy and Sell Ledger
 
@@ -89,7 +93,11 @@ A Real Estate asset can have **loans secured against it**. Link a [loan account]
 
 ## Portfolio Value
 
-At the top of the page, the **Portfolio Value** chart shows your total asset value over time as a stacked area chart. Toggle between **By Wallet** and **By Asset** to change how the value is broken down.
+At the top of the page, the **Portfolio Value** chart shows your total asset value over time. It opens on the **Total** view: one area for what your holdings are worth and a dashed line for the **Net invested**, the money you put in (buys and fees, minus what sales brought in, each at its own day's exchange rate). Under the total, the header shows the **Net invested** and the **Gain/Loss**, the value minus the net invested. Net invested can go below zero once sales have brought in more than you put in.
+
+Switch to **By Wallet** or **By Asset** to break the value down. In **Stacked** mode the net invested line shows there too; in **Lines** mode it is left out, since each line has its own scale. The line, the header and the tooltip follow the active [collection](/docs/features/collections).
+
+Pick the period above the chart: **3M**, **6M**, **YTD**, **1Y**, **3Y**, **5Y** or **All** (the default). The chart, the net invested and the gain or loss then cover only that period, and the browser remembers your choice for the next visit.
 
 Market-priced assets are re-quoted on a schedule. To do it now, click **Refresh prices** in the page header: every market-priced asset of the workspace is quoted again, and a message says how many prices were updated and how many had no new quote. If the market data source starts rate-limiting, the prices already updated are kept; try again in a minute.
 
@@ -100,6 +108,7 @@ The **Performance** tab on the Assets page shows how your investments did over a
 - **Portfolio scope**: the **Entire portfolio**, or the **Wallets or assets** you pick. A selection can be kept with **Save view** and opened again later
 - **Benchmarks**: compare with up to five at once, such as the S&P 500, Ibovespa or Bitcoin, any index, ETF, fund, stock or crypto with a price history, or the B3 Índice DI. Each one shows its own return, the date it starts from and your portfolio's **excess return** over it, in percentage points. An index quoted in another currency is converted to your portfolio's currency at each day's exchange rate, so its return includes the currency's move, like your own foreign holdings
 - **Any stretch of the period**: drag across the chart to read the return between two dates. With the keyboard, focus the chart, move with the arrow keys, mark the start and the end with Enter or Space, and clear with Escape
+- **Return method**: switch between **Time-weighted** and **Money-weighted**. The money-weighted return (IRR) is the single rate at which what you held, plus what you put in and less what you took out, grows into what the holdings are worth now, compounded over the time your money was invested. Here timing counts: money added before a rise raises it, money added before a fall lowers it. Each benchmark is measured the same way, as if the same amounts had gone into or out of it on the same days. The choice is remembered with the period and the scope, and dragging across the chart works under both methods
 
 Past values on this tab can differ from the dashboard. Synced holdings are measured on the gross value the provider reports, before income tax, and once their trades are imported their history is rebuilt from them; the dashboard keeps the balances the bank reported on each date.
 
@@ -115,4 +124,4 @@ The **Sold Assets** section starts collapsed and remembers in that browser wheth
 
 Each holding has an actions menu at the end of its row, also opened with a right-click: add a transaction, refresh that one price, and the rest of its actions.
 
-An **archived** holding is hidden from the page by default. Tick **Show archived** to list archived holdings in their own dimmed section; they stay out of the wallets, the portfolio total and the % of portfolio column, and the choice is remembered in that browser.
+An **archived** holding is hidden from the page by default. Tick **Show archived** to list archived holdings in their own dimmed section; they stay out of the wallets, the portfolio total and the % of portfolio column, and the choice is remembered in that browser. The checkbox only appears when the wallets you can see (under the active collection filter) hold an archived holding, or while it is already ticked so you can untick it.

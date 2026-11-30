@@ -1,6 +1,8 @@
 ---
 title: Enable Banking (Bancos Europeus)
 description: Conecte contas bancárias europeias ao Securo pela API de open banking PSD2 da Enable Banking.
+seoTitle: "API Enable Banking: sincronize bancos europeus grátis | Securo"
+seoDescription: "Conecte 2.500 bancos de 29 países europeus pela API PSD2 da Enable Banking. Modo restrito gratuito para as suas contas: crie o app, adicione a chave e vincule o banco."
 ---
 
 A [Enable Banking](https://enablebanking.com) é uma agregadora europeia de open banking que se conecta a cerca de 2500 bancos em 29 países europeus usando APIs PSD2 oficiais. O Securo usa a Enable Banking para buscar suas contas, saldos e transações pelo fluxo de consentimento exigido pelo PSD2.
@@ -85,6 +87,8 @@ O Securo detecta os provedores configurados na inicialização. Com as variávei
 7. Você volta para a página de Contas com a nova conexão bancária na lista
 
 A primeira sincronização, logo depois da autorização, pede ao banco o **maior histórico que ele consegue enviar**, até dois anos para trás, em vez dos 90 dias de sempre. Um banco que recusa o período maior recebe a janela comum, então nada que conectava antes passa a falhar. Uma sincronização manual também pode pedir o histórico completo; as agendadas, que rodam sem você, ficam na janela de 90 dias que a PSD2 permite a elas.
+
+Cada transação recebe a data em que aconteceu quando o banco envia essa data. Alguns bancos mandam só as datas de lançamento e de valor; aí o Securo usa a mais antiga das duas, e uma compra no cartão feita num fim de semana fica no próprio dia em vez de passar para o dia útil seguinte. Uma data de valor posterior à de lançamento (juros da fatura do cartão, um crédito com data futura) fica com a data de lançamento. As transações sincronizadas antes disso mantêm a data e não são importadas de novo.
 
 ## Reconectando
 

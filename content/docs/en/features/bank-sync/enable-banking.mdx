@@ -1,6 +1,8 @@
 ---
 title: Enable Banking (European Banks)
 description: Connect European bank accounts to Securo via Enable Banking's PSD2 open banking API.
+seoTitle: "Enable Banking API: Free PSD2 Bank Sync Setup | Securo"
+seoDescription: "Connect 2,500 European banks in 29 countries through Enable Banking's PSD2 API. Free restricted mode for your own accounts: create the app, add the key, link your bank."
 ---
 
 [Enable Banking](https://enablebanking.com) is a European open banking aggregator that connects to roughly 2500 banks across 29 European countries using official PSD2 APIs. Securo uses Enable Banking to fetch your accounts, balances and transactions through the user-consent flow that PSD2 mandates.
@@ -85,6 +87,8 @@ Securo detects configured providers on startup. Once the variables are set and t
 7. You land back on the Accounts page with your new bank connection in the list
 
 The first sync, right after you authorize, asks the bank for the **longest history it can serve**, up to two years back, instead of the usual 90 days. A bank that refuses the longer period gets the ordinary window, so nothing that connected before fails now. A manual sync can ask for the full history too; scheduled syncs, which run without you, keep the 90-day window PSD2 allows them.
+
+Each transaction is dated by the day it happened when the bank sends that date. Some banks send only the booking and value dates; then Securo uses the earlier of the two, so a card purchase made on a weekend keeps its own day instead of moving to the next working day. A value date later than the booking date (card statement interest, a forward-dated credit) keeps the booking date. Transactions synced before this keep their date and are not imported twice.
 
 ## Reconnecting
 

@@ -42,6 +42,12 @@ Removing a member revokes their access to the workspace but never deletes their 
 
 A workspace can also be operated by someone who isn't a regular member: an external **manager** with effective owner rights. The workspace shows an "Externally managed" note so it's always clear that arrangement exists. This suits any situation where you want someone you trust to keep the books in order while the workspace remains yours.
 
+## Suspended Workspaces
+
+An instance administrator can suspend a workspace, and reactivate it later, from the **Workspaces** section of **Admin Settings**. Each change asks for a reason, is recorded in the [access log](/docs/features/security#administrator-actions-and-the-access-log), and the workspace owners can read it there.
+
+While a workspace is suspended, its members see a notice and can still read and export everything in it, but nobody can change anything, the owner included. That covers renaming it, adding members and changing roles, and the AI agents and MCP tools follow the same rule. Bank and plugin syncs, recurring transactions, invoice schedules and asset price updates stop for it. Leaving the workspace, removing a member and archiving it stay possible, and the suspension belongs to that workspace alone: its owner can keep using their other workspaces. Once it is reactivated, recurring transactions and invoice schedules catch up on the periods they missed.
+
 ## What Stays Separate
 
 Data never leaks between workspaces: accounts, transactions, categories, rules, budgets, goals, bank connections, and reports are all scoped to the active workspace. Your user account, login credentials, and personal preferences are yours across all of them.
