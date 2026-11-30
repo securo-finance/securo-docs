@@ -56,8 +56,10 @@ export async function generateMetadata(
   }
 
   return {
-    title: page.data.title,
-    description: page.data.description,
+    title: page.data.seoTitle
+      ? { absolute: page.data.seoTitle }
+      : page.data.title,
+    description: page.data.seoDescription ?? page.data.description,
     alternates: {
       canonical: page.url,
       languages,
