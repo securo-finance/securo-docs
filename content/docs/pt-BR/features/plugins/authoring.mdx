@@ -239,7 +239,7 @@ Um **relatório de consulta** é só dados: o Securo soma os valores com as mesm
 | `chart` | `bar` (padrão), `line`, `area`, `pie` ou `table`. `line` e `area` pedem `group_by: "month"`; um `pie` não mostra meses nem `net` |
 | `limit` | De 3 a 20, padrão 10: os maiores grupos mostrados, com o resto somado em um só. Não vale por mês |
 
-Um **relatório com código** (`"code": true`) é calculado pelo próprio plugin, então precisa de um [`runtime`](/pt-BR/docs/features/plugins/code). Deixe de fora `group_by` e `categories` e liste em `inputs` os dados que ele recebe: `transactions`, `accounts` e `categories`, cada um com seu escopo de leitura (`transactions:read`, `accounts:read`, `categories:read`) em `api_scopes`. Quem instala vê isso e concorda. Veja [Relatórios](/pt-BR/docs/features/plugins/code#reportparams-context) para o método que ele implementa.
+Um **relatório com código** (`"code": true`) é calculado pelo próprio plugin, então precisa de um [`runtime`](/pt-BR/docs/features/plugins/code). Deixe de fora `group_by` e `categories` e liste em `inputs` os dados que ele recebe: `transactions`, `accounts`, `categories` e `goals`, cada um com seu escopo de leitura (`transactions:read`, `accounts:read`, `categories:read`, `goals:read`) em `api_scopes`. As metas vêm com os valores também na moeda de quem está vendo. Quem instala vê isso e concorda. Veja [Relatórios](/pt-BR/docs/features/plugins/code#reportparams-context) para o método que ele implementa.
 
 ### Widgets
 
