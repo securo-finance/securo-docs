@@ -148,6 +148,19 @@ When an expense is shared with other people — a dinner, a trip, a shared apart
 
 You can split a transaction while adding or editing it, or select several transactions and add them to a group in bulk. See the [Groups](/docs/features/groups) guide for the full workflow.
 
+## Reimbursements and Refunds
+
+When someone pays you back, or a store refunds a purchase, link the payback to what it pays back so reports and budgets count only the **net**. A dinner of 400 paid by you for four people, with three friends sending 100 each, counts as a 100 expense, and the three payments stop counting as income.
+
+- From the expense: open it and use **Reimbursements & refunds** in the dialog, or **Add reimbursements…** in the row's context menu. A picker suggests rows close in date and searches all transactions; set how much of each one goes to this expense
+- From the payback: **Link as reimbursement of…** picks the transaction it pays back
+
+It works both ways: an income can have refunds linked to it too, as long as each link goes in the opposite direction. One payment can be split among several expenses, but never linked for more than its amount. Each link comes off the payback in its own month and category, and off the expense in its own. An expense paid back more than in full counts the excess as income in its category.
+
+In the list, a linked expense shows the net it counts as under its bank amount, and a fully linked payback shows a **Reimbursement** badge in place of its category. The links stay in [backups](/docs/deployment/docker#managed-backups-in-the-app) and in restores.
+
+A transfer, an ignored or excluded transaction, a row in an ignored or transfer category, a row [split among people](#sharing-with-other-people) and a reimbursement itself can't be linked. Edits that would break a link are refused: shrinking a payback below what is linked out of it, changing a linked row's direction or splitting it among people (unlink first). When a bank sync lowers a linked amount, the sync wins and reports scale its links down.
+
 ## Flagging for Later
 
 **Flag** a transaction to come back to it: a refund you are waiting for, a charge to dispute, a receipt still to attach. Use the **Flag** button in the transaction dialog, the row's context menu, or the bulk bar for several rows at once.
@@ -174,6 +187,7 @@ The filter bar at the top provides multiple ways to narrow down your transaction
 - **Tags**: Filter by hashtags used in transaction notes
 - **Group**: Show transactions split through a specific group
 - **Flagged**: All flagged, **Overdue** or **Due this week**. These views open on the whole history instead of the current month
+- **Reimbursements**: rows **linked to reimbursements** on either side, rows that **have reimbursements**, rows that **are a reimbursement**, or rows **not linked**. The export takes the same filter
 
 All filters can be combined to create precise queries like "all uncategorized expenses from my credit card this month." Active filters are saved in the page URL, so you can reload, bookmark, or share a filtered view.
 

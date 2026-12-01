@@ -79,7 +79,9 @@ OIDC_WORKSPACE_ROLE_MAP={"securo-owners":"owner","securo-editors":"editor","secu
 
 ## Senhas
 
-O login com senha está disponível sempre que a autenticação local estiver ligada. Você pode trocar sua senha nas configurações da conta, e proprietários de workspace que criam contas para novos membros definem apenas uma senha inicial, que o membro pode trocar depois do primeiro login.
+O login com senha está disponível sempre que a autenticação local estiver ligada. Você pode trocar sua senha nas configurações da conta. Quem entra num workspace por [convite](/pt-BR/docs/features/workspaces#compartilhando-um-workspace) escolhe a própria senha; ninguém define por ela.
+
+Trocar ou redefinir a senha encerra na hora todas as outras sessões da conta: um navegador ainda conectado com a senha antiga é desconectado na próxima requisição. O navegador em que você trocou a senha continua conectado.
 
 ### Senha esquecida
 
@@ -104,5 +106,7 @@ Os tokens são gerenciados pela API, a partir de uma sessão logada, em `/api/ac
 - `POST` com um `name`, os `scopes` e `expires_in_days` (90 por padrão, ou `null` para um token que nunca expira) cria um. O segredo, que começa com `sct_`, é **mostrado uma única vez**; o Securo guarda só o hash dele
 - `GET` lista os tokens com o último uso de cada um. Proprietários veem todos os tokens do workspace, os outros membros só os próprios
 - `DELETE /api/access-tokens/{id}` revoga um
+
+Um script pode consultar o token que usa com `GET /api/auth/token-info`, enviado com o próprio token: a resposta traz o id, o nome e o prefixo do token, o workspace dele (id e nome), os escopos e quando expira. Um login de sessão recebe 400 nessa rota.
 
 Envie o token como `Authorization: Bearer sct_...`. Uma requisição feita com ele sempre roda no workspace do token e com o papel **atual** do membro: um visualizador só emite escopos de leitura, e um membro rebaixado ou removido perde o acesso na hora. Configurações da conta, membros do workspace, administração e gestão de tokens continuam acessíveis só por uma sessão logada, então um token nunca amplia o próprio acesso, e ele não vê despesas que outros workspaces compartilham com o criador dele por [grupos](/pt-BR/docs/features/groups).

@@ -26,7 +26,13 @@ Um workspace que você não usa mais pode ser **arquivado** pela página de conf
 
 ## Compartilhando um Workspace
 
-Abra as **Configurações do workspace** para convidar pessoas por email. Se o email ainda não estiver registrado, você pode definir uma senha inicial e a conta é criada na hora, útil para configurar alguém pessoalmente.
+Abra as **Configurações do workspace** e clique em **Adicionar membro** para convidar alguém por email, com um papel. Ninguém entra até a pessoa convidada aceitar:
+
+- Quando a instância pode enviar email (veja [Recuperação de senha por e-mail](/pt-BR/docs/deployment/docker#recuperação-de-senha-por-e-mail)), o Securo manda o link do convite por email. Sem email, o diálogo mostra o link uma vez, com **Copiar link**, para você mesmo enviar
+- O link vale uma vez, só para o endereço convidado, e expira em 7 dias. Enviar de novo para o mesmo endereço cancela o link anterior
+- O link abre uma página com o workspace, quem convidou e o papel. Quem já tem conta entra com o endereço convidado e clica em **Aceitar convite**; quem não tem escolhe a própria senha em **Criar conta e entrar**. Numa instância que só entra por SSO, a pessoa entra pelo provedor e aceita
+
+A resposta é a mesma se o endereço tem conta ou não, então convidar nunca revela quem está cadastrado. Os **Convites pendentes** ficam listados nas configurações do workspace, onde o proprietário pode **Cancelar convite** até ele ser usado. Só proprietários enviam e cancelam convites, e um workspace suspenso não aceita convites novos.
 
 Cada membro tem um papel:
 
