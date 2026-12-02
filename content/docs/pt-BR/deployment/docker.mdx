@@ -370,6 +370,13 @@ A v0.22.0 reforça o `docker-compose.prod.yml`. Confira o seu `.env` **antes** d
 - **Atualizar o câmbio na mão virou ação de administrador,** e um dia que já está guardado é reaproveitado em vez de buscado de novo
 - **Excluir um usuário mantém o que ele lançou nos workspaces que não são dele**
 
+### Atualizando para a v0.24.0
+
+- **Todo mundo sai da conta uma vez.** As sessões agora acabam quando a senha é trocada ou redefinida, e as sessões emitidas antes da v0.24.0 são recusadas, então todo navegador entra de novo depois da atualização. Os tokens de acesso continuam funcionando
+- **Só se entra num workspace aceitando um convite.** O proprietário envia um link, por email quando `EMAIL_ENABLED` está ligado ou mostrado uma vez para repassar, e ninguém mais define a senha de outra pessoa (veja [Workspaces](/pt-BR/docs/features/workspaces#compartilhando-um-workspace)). Scripts que chamavam `POST /api/workspaces/{id}/members` devem usar `POST /api/workspaces/{id}/invitations`
+- **Navegadores novos abrem no tema claro e no idioma da conta.** O tema ou o idioma que alguém já escolheu continua
+- **A imagem do backend instala os pacotes com `uv sync` em `/opt/venv`,** e os arquivos do Compose agora definem `working_dir: /app` em todo serviço feito a partir dela, o que corrige as migrações em algumas instalações com podman-compose. Se você mantém um compose próprio, adicione `working_dir: /app` em `migrate`, `backend`, `celery-worker` e `celery-beat`
+
 ## Monitoramento
 
 Verifique os logs em busca de problemas:
