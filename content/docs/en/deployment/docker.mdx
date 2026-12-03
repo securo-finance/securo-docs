@@ -370,6 +370,13 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **Refreshing exchange rates by hand is an admin action,** and a day already stored is reused instead of fetched again
 - **Deleting a user keeps what they entered in workspaces they don't own**
 
+### Updating to v0.24.0
+
+- **Everyone is signed out once.** Sessions now end when a password is changed or reset, and sessions issued before v0.24.0 are refused, so every browser signs in again after the update. Access tokens keep working
+- **People join a workspace only through an invitation they accept.** The owner sends a link, by email when `EMAIL_ENABLED` is on or shown once to pass on, and nobody sets a password for someone else anymore (see [Workspaces](/docs/features/workspaces#sharing-a-workspace)). Scripts that called `POST /api/workspaces/{id}/members` must use `POST /api/workspaces/{id}/invitations`
+- **New browsers open in the light theme and in the account's language.** A theme or language someone already picked stays
+- **The backend image installs its packages with `uv sync` into `/opt/venv`,** and the Compose files now set `working_dir: /app` on every service built from it, which fixes migrations on some podman-compose setups. If you keep your own compose file, add `working_dir: /app` to `migrate`, `backend`, `celery-worker` and `celery-beat`
+
 ## Monitoring
 
 Check logs for any issues:

@@ -79,7 +79,9 @@ OIDC_WORKSPACE_ROLE_MAP={"securo-owners":"owner","securo-editors":"editor","secu
 
 ## Passwords
 
-Password login is available whenever local auth is on. You can change your password from account settings, and workspace owners who create accounts for new members set only an initial password, which the member can change after their first login.
+Password login is available whenever local auth is on. You can change your password from account settings. People who join a workspace through an [invitation](/docs/features/workspaces#sharing-a-workspace) choose their own password; nobody sets one for them.
+
+Changing or resetting the password ends every other session of the account right away: a browser still signed in with the old password is signed out at its next request. The browser where you changed it stays signed in.
 
 ### Forgotten passwords
 
@@ -104,5 +106,7 @@ Tokens are managed through the API, from a signed-in session, under `/api/access
 - `POST` with a `name`, the `scopes` and `expires_in_days` (90 by default, or `null` for a token that never expires) creates one. The secret, starting with `sct_`, is **shown only once**; Securo stores only its hash
 - `GET` lists the tokens with when each was last used. Owners see every token in the workspace, other members only their own
 - `DELETE /api/access-tokens/{id}` revokes one
+
+A script can ask about the token it holds with `GET /api/auth/token-info`, sent with the token itself: the answer has the token's id, name and prefix, its workspace (id and name), its scopes and when it expires. A session login gets a 400 there.
 
 Send the token as `Authorization: Bearer sct_...`. A request made with it always runs in the token's workspace and with the member's **current** role: a viewer can only issue read scopes, and a member who is demoted or removed loses access right away. Account settings, workspace membership, admin and token management stay reachable only from a signed-in session, so a token can never widen its own access, and it doesn't see expenses that other workspaces share with its creator through [groups](/docs/features/groups).

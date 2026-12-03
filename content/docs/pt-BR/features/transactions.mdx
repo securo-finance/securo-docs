@@ -148,6 +148,19 @@ Quando uma despesa é compartilhada com outras pessoas — um jantar, uma viagem
 
 Você pode dividir uma transação ao adicionar ou editá-la, ou selecionar várias transações e adicioná-las a um grupo em lote. Veja o guia de [Grupos](/pt-BR/docs/features/groups) para o fluxo completo.
 
+## Reembolsos e Estornos
+
+Quando alguém te devolve um dinheiro, ou uma loja estorna uma compra, vincule esse pagamento ao que ele reembolsa para que relatórios e orçamentos contem só o **líquido**. Um jantar de 400 pago por você para quatro pessoas, com três amigos mandando 100 cada, conta como uma despesa de 100, e os três pagamentos deixam de contar como entrada.
+
+- Pela despesa: abra a transação e use **Reembolsos e estornos** no diálogo, ou **Adicionar reembolsos…** no menu de contexto da linha. Um seletor sugere linhas de datas próximas e busca em todas as transações; defina quanto de cada uma vai para esta despesa
+- Pelo pagamento: **Vincular como reembolso de…** escolhe a transação que ele reembolsa
+
+Funciona nos dois sentidos: uma entrada também pode ter estornos vinculados, desde que cada vínculo vá na direção oposta. Um pagamento pode ser dividido entre várias despesas, mas nunca vinculado por mais do que o seu valor. Cada vínculo sai do pagamento no mês e na categoria dele, e da despesa nos dela. Uma despesa reembolsada além do total conta o excedente como entrada na sua categoria.
+
+Na lista, uma despesa vinculada mostra o líquido com que conta abaixo do valor do banco, e um pagamento totalmente vinculado mostra o selo **Reembolso** no lugar da categoria. Os vínculos entram nos [backups](/pt-BR/docs/deployment/docker#backups-gerenciados-no-app) e nas restaurações.
+
+Uma transferência, uma transação ignorada ou fora dos relatórios, uma linha em categoria ignorada ou de transferência, uma linha [dividida entre pessoas](#dividindo-com-outras-pessoas) e um reembolso não podem ser vinculados. Edições que quebrariam um vínculo são recusadas: reduzir um pagamento abaixo do que está vinculado a partir dele, mudar a direção de uma linha vinculada ou dividi-la entre pessoas (desvincule antes). Quando a sincronização do banco reduz um valor vinculado, vale a sincronização, e os relatórios reduzem os vínculos na mesma proporção.
+
 ## Marcando para Depois
 
 **Marque** uma transação para voltar a ela depois: um reembolso que você está esperando, uma cobrança para contestar, um comprovante que ainda falta anexar. Use o botão **Marcar** no diálogo da transação, o menu de contexto da linha ou a barra de ações em lote para várias linhas de uma vez.
@@ -174,6 +187,7 @@ A barra de filtros no topo oferece várias formas de refinar suas transações:
 - **Tags**: filtre por hashtags usadas nas notas
 - **Grupo**: mostre transações divididas em um grupo específico
 - **Marcadas**: todas marcadas, **Vencidas** ou **Vencendo esta semana**. Essas visões abrem no histórico inteiro em vez do mês atual
+- **Reembolsos**: linhas **vinculadas a reembolsos** de qualquer lado, linhas que **têm reembolsos**, linhas que **são um reembolso** ou linhas **sem vínculo**. A exportação aceita o mesmo filtro
 
 Todos os filtros podem ser combinados para criar consultas precisas como "todas as despesas sem categoria do meu cartão de crédito neste mês". Filtros ativos ficam salvos na URL da página, então você pode recarregar, favoritar ou compartilhar uma visão filtrada.
 
