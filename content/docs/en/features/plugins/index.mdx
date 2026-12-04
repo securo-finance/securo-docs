@@ -5,10 +5,11 @@ description: Install categories, rules and integrations made by the community, w
 
 Plugins bring ready-made categories, category groups and rules into a workspace. Someone who already sorted out how to categorize their pet shop, their country's supermarkets or their streaming services can publish it once, and you install it in a couple of clicks instead of rebuilding it by hand.
 
-There are two kinds:
+There are three kinds:
 
 - **Data and theme plugins** only add categories, groups, rules or themes for the library. They don't run code, don't change the interface and can't send anything anywhere
 - **Plugins with code** connect a workspace to an outside service (a payment provider, an email account, a storage service). Their code runs on your server, isolated from Securo and your data, and only reaches the hosts it declares. They need an extra container; see [Plugins with code](#plugins-with-code)
+- **MCP server plugins** give the [agents](/docs/features/agents#mcp-servers) tools from an outside MCP server. They run no code: the plugin only describes the server and the fields you fill in (a key, say), and the server is reached only on the hosts the plugin declares. The catalog lists them under **Agents**, and only while agents are enabled
 
 ## Enabling Plugins
 

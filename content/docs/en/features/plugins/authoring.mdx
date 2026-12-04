@@ -78,7 +78,7 @@ The catalog is rebuilt every 6 hours. Your plugin shows up after the next run.
 | `license` | The plugin's license, for example `MIT` |
 | `min_securo_version` | The oldest Securo that can install it. Plugins exist from `0.19.0` |
 | `workspaces` | Optional. The workspace types it's for: `["personal"]`, `["business"]` or both. Left out, it fits both. A plugin can't be installed in a type it doesn't list |
-| `contributes` | What the plugin adds: `category_groups`, `categories`, `rules`, `themes` and `reports` |
+| `contributes` | What the plugin adds: `category_groups`, `categories`, `rules`, `themes`, `reports`, `widgets` and `mcp_servers` |
 
 ### Translated text
 
@@ -272,6 +272,37 @@ A widget reads the accounts in view on the dashboard. A query widget shows its t
 A plugin report or widget reads at most 731 days (about two years) of data; ask for more and the API answers 422. The reports page trims a longer range to the last 731 days and says on the tab which span it read.
 
 A view a plugin's code returns is checked before it is drawn: at most 24 blocks, 12 series in a chart, 1,000 points in a series, and 12,000 chart points across the whole view (`len(x) * number of series`, added up over the charts). One chart at the per-chart limits (12 series of 1,000 points) fits the total exactly. A view over any of those is refused with a 502 whose message gives the reason ("the report returned an invalid view: ..."). Nothing is downsampled for you, so a plugin that needs to show more should aggregate: fewer points per series, or fewer charts.
+
+### MCP servers
+
+A plugin can give the [agents](/docs/features/agents#mcp-servers) tools from an MCP server it doesn't run. It's a description, so it needs no `runtime`: where the server is, what to send it, and the fields the person fills in when setting it up. A plugin can declare up to 10.
+
+```json
+"network": [
+  { "host": "mcp.example.com", "purpose": "The Example MCP server your agents call" }
+],
+"contributes": {
+  "mcp_servers": [
+    {
+      "key": "example",
+      "name": { "en": "Example search", "pt-BR": "Busca Example" },
+      "url": "https://mcp.example.com/mcp",
+      "headers": { "Authorization": "Bearer {{api_key}}" },
+      "fields": [{ "key": "api_key", "label": "API key", "secret": true }]
+    }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `key` | Up to 40 characters, without `__` and not ending in `_`: tool calls carry it as `<key>__<tool>` |
+| `name`, `description` | Shown in the list of MCP servers |
+| `url` | Over `https`, on a host declared in `network`. A field can fill the path or the query, never the host |
+| `headers` | Up to 10. Securo sets the protocol headers itself (`Host`, `Content-Type`, `Accept`, `Mcp-Session-Id`, `Cookie` and the like), so those are refused |
+| `fields` | Up to 10 text fields (no files), with `key`, `label`, `secret` and `required` as in a [connection form](/docs/features/plugins/code). `{{field}}` in `url` or `headers` is replaced by what the person filled in, kept encrypted |
+
+An MCP server plugin needs `network` even without code. The server is reached only when every address its host resolves to is public, and it never gets a Securo token. The catalog offers these plugins only on instances with agents enabled, and an update keeps the values already filled in.
 
 ## Testing Locally
 
