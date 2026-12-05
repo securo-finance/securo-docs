@@ -63,6 +63,31 @@ Restart the backend after updating the environment. Securo automatically detects
 
 You don't need to copy any IDs. The widget handles the authentication flow, and Securo stores the connection internally. After connecting, your bank accounts appear alongside manual accounts on the Accounts page. If the bank you're looking for doesn't show up in the popup, it hasn't been connected in MeuPluggy yet — go back to step 2.
 
+## Webhook (Optional)
+
+Without a webhook, Securo syncs Pluggy connections on its hourly schedule. With a licensed Pluggy account, Pluggy can instead tell Securo when something changed, and the connection syncs right away. Your instance must be reachable from the internet over HTTPS for this.
+
+1. In the [Pluggy Dashboard](https://dashboard.pluggy.ai), open your application and go to **Webhooks**
+2. Point a webhook at `https://<your domain>/api/webhooks/pluggy`
+3. Choose **Generate signing secret** and put it in `.env`:
+
+```bash
+PLUGGY_WEBHOOK_SECRET=whsec_...
+```
+
+4. Apply it with `docker compose up -d` (`docker compose restart` keeps the old values). On Kubernetes, the same value is `secret.pluggyWebhookSecret` in the Helm chart
+
+With the secret empty, the default, the route doesn't exist. Every notification is checked against its signature, and repeated or other clients' events are dropped. A notification only queues work: a sync when an item is created or updated, and a fresh read of the item's status from Pluggy's API on errors, pending MFA or deletion. While the webhook is on, the hourly job still asks Pluggy to refresh each item once a day, so a connector without auto-sync keeps updating.
+
+### Rotating the Secret
+
+Pluggy signs with the new secret as soon as you regenerate it and never retries a notification answered with 401, so rotate in this order, applying `.env` after each step:
+
+1. Set `PLUGGY_WEBHOOK_ROTATING=true`: a signature that doesn't verify now answers 503, which Pluggy retries
+2. Choose **Regenerate** in the Pluggy Dashboard and copy the new secret
+3. Put the new secret in `PLUGGY_WEBHOOK_SECRET` and the old one in `PLUGGY_WEBHOOK_SECRET_PREVIOUS`. The retried notifications now verify
+4. A few minutes later, empty `PLUGGY_WEBHOOK_SECRET_PREVIOUS` and set `PLUGGY_WEBHOOK_ROTATING=false`, so a bad signature is refused with 401 again
+
 ## Reconnecting
 
 If a connection expires or encounters an error, click **Reconnect** on the affected connection. Securo reopens the widget using your existing connection, so you just need to re-authenticate with your bank. No new connection is created — the existing one is updated.

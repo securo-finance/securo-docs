@@ -147,6 +147,8 @@ Set these in `.env` when the defaults do not fit your setup:
 | `PERFORMANCE_BENCHMARKS_ENABLED` | `true` | The market indices of the Assets **Performance** tab: Yahoo Finance, and the B3 Índice DI from the Central Bank of Brazil with Ipeadata as a fallback. They are contacted only when someone searches for or compares with an index. Set `false` to keep Securo away from those hosts; portfolio returns keep working |
 | `TZ` | host timezone | The startup default for the application timezone when no value has been saved in Admin Settings: Securo follows `TZ`, then the host timezone, then UTC, so an existing installation keeps behaving as before until someone picks a timezone in **Admin Settings → Date and time** |
 | `FRONTEND_DIST_PATH` | none | Off by default. Point it at a built frontend (the `dist` folder from `npm run build`) and the backend serves the app itself on its own port, without the frontend container. Health checks should then use `/api/health` |
+| `WEB_CONCURRENCY` | `1` | API processes in `docker-compose.prod.yml`. One process handles one request's work at a time, so many people opening the dashboard together wait in line: 20 at once took 2.3 s at p95 with one process and 0.55 s with four. Each process keeps its own database pool, so the API can open up to `WEB_CONCURRENCY` × (`DB_POOL_SIZE` + `DB_MAX_OVERFLOW`) connections; keep that, plus Celery's, under the database's `max_connections` (100 by default). Each process also takes its own memory |
+| `DB_JIT` | `off` | PostgreSQL JIT compilation. The bundled database starts with it off, and the API also turns it off on its own connections, so a database created before this setting, or one outside Compose, gets the same. Set `on` to get the PostgreSQL default back on both |
 
 The application **timezone** (the one that decides which day "today" is for balances, budgets, due dates and scheduled work) is set in the admin settings and follows an IANA name like `America/Sao_Paulo`; individual workspaces can override it, see [Workspaces](/docs/features/workspaces).
 
@@ -376,6 +378,13 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **People join a workspace only through an invitation they accept.** The owner sends a link, by email when `EMAIL_ENABLED` is on or shown once to pass on, and nobody sets a password for someone else anymore (see [Workspaces](/docs/features/workspaces#sharing-a-workspace)). Scripts that called `POST /api/workspaces/{id}/members` must use `POST /api/workspaces/{id}/invitations`
 - **New browsers open in the light theme and in the account's language.** A theme or language someone already picked stays
 - **The backend image installs its packages with `uv sync` into `/opt/venv`,** and the Compose files now set `working_dir: /app` on every service built from it, which fixes migrations on some podman-compose setups. If you keep your own compose file, add `working_dir: /app` to `migrate`, `backend`, `celery-worker` and `celery-beat`
+
+### Updating to v0.25.0
+
+- **The API turns PostgreSQL JIT off on its own connections,** so a database created before v0.23.0 gets the same speed-up as a new one. `DB_JIT=on` brings the PostgreSQL default back on both
+- **`docker-compose.prod.yml` reads `WEB_CONCURRENCY`** (default `1`) to run more API processes. Each one keeps its own database pool, so keep `WEB_CONCURRENCY` × (`DB_POOL_SIZE` + `DB_MAX_OVERFLOW`) under the database's `max_connections` (see [Other Tuning Knobs](#other-tuning-knobs))
+- **A new account starts with a short conversation** instead of the language dialog and the sidebar tour (see [First Launch](/docs/getting-started/first-launch)). Accounts that already exist are not affected
+- **The Compose files and the Helm chart pass the Pluggy webhook settings** to the containers. If you keep your own compose file and want the [webhook](/docs/features/bank-sync/pluggy#webhook-optional), add `PLUGGY_WEBHOOK_SECRET`, `PLUGGY_WEBHOOK_SECRET_PREVIOUS` and `PLUGGY_WEBHOOK_ROTATING` to the backend's environment
 
 ## Monitoring
 

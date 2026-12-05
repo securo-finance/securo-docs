@@ -32,9 +32,9 @@ AGENTS_BUILTIN_MCP_URL=http://127.0.0.1:8765/mcp
 
 Without that server the agents still chat, but they have no tools and cannot read your data. The backend log says which MCP server it failed to reach.
 
-## LLM Connections
+## AI Providers
 
-An agent needs a **connection** to a language model provider. Open **Manage connections** and click **Add connection**. Securo supports:
+An agent needs an **AI provider**: a language model service you add once, with its address and key. Open **Manage AI providers** and click **Add provider**. Securo supports:
 
 | Provider | What you need |
 |----------|---------------|
@@ -43,7 +43,9 @@ An agent needs a **connection** to a language model provider. Open **Manage conn
 | **Anthropic** | An API key |
 | **OpenAI-compatible** | A base URL, for [LM Studio](https://lmstudio.ai), vLLM, Groq, Together, and similar |
 
-Each connection has a **name**, an optional **default model**, and a **Test** button to verify it works. You can mark one connection as the default for new agents.
+Each provider has a **name**, an optional **default model**, and a **Test** button to verify it works. You can mark one as the default for new agents.
+
+Each feature picks its own model from a provider: an agent its chat model, document reading its reading model, [voice input](#voice-input) its transcription model. So one key serves every use. A provider's row shows what it can do (**Chat**, **Documents**, and **Voice** for OpenAI and OpenAI-compatible providers), what this workspace uses it for, and the model each use runs on it.
 
 <Callout>
 Your model provider credentials stay on your own Securo instance. With a local provider like Ollama or LM Studio, your financial data never leaves your machine.
@@ -77,14 +79,26 @@ PDFs that contain text work with any model. Photos and scanned PDFs need a model
 Documents are sent to the connection's provider. With Ollama on your own server, they never leave it.
 </Callout>
 
+## Voice Input
+
+A microphone button next to **Send** lets people speak to the agent instead of typing. The recording goes to the transcription server of one of the workspace's AI providers, and the text lands in the message box, after anything already typed, for you to check before sending. Nothing is sent on its own, since speech recognition gets amounts, dates and payee names wrong often enough. The server detects the spoken language.
+
+Voice input is off until a workspace owner turns it on, in the workspace settings under **Voice input** or with **Use for voice input** on the provider's row. Only **OpenAI** and **OpenAI-compatible** providers can transcribe: OpenAI itself, Groq, or a self-hosted server such as speaches, LocalAI or whisper.cpp's server. Pick a **Transcription model** too: `whisper-1` is the default on OpenAI, and an OpenAI-compatible provider must name its own. There are no environment variables for it beyond `AGENTS_ENABLED=true`.
+
+A recording stops after two minutes and is capped at 10 MB. Securo stores nothing of it; whether the provider keeps recordings is up to the provider. Browsers offer the microphone only on HTTPS or `localhost`, so on plain HTTP over the network the button stays hidden. If the provider is deleted, or its owner leaves the workspace, voice input turns off.
+
+<Callout>
+With a self-hosted transcription server added as an OpenAI-compatible provider, the audio never leaves your machines.
+</Callout>
+
 ## Creating an Agent
 
 Click **New agent** and configure:
 
 1. **Name** and **Description**
 2. **System prompt** (optional): Instructions that shape how the agent behaves
-3. **Connection**: Which LLM connection to use
-4. **Model** (optional): Overrides the connection's default model
+3. **Provider**: Which AI provider to use
+4. **Model** (optional): Overrides the provider's default model
 5. **Temperature**: How creative the responses are (0–2)
 6. **Auto-inject account context**: Prepends a short primer with your name, currency, today's date, and account list to every conversation
 7. **Default agent**: Makes this the agent used by the global chat
@@ -109,12 +123,61 @@ To plan card bills, `aggregate` takes the same `accounting_mode` as `list_transa
 
 Two read-only tools look ahead: **get_recurring_subscriptions** finds recurring expenses, subscriptions and periodic income in your history, and **get_cashflow_forecast** simulates your balance day by day over the next 7 to 365 days (90 by default), with how long your money lasts and the risk of running short. The same data is on the API at `/api/forecast/recurring` and `/api/forecast/cashflow`. Transactions that already come from one of your [recurring schedules](/docs/features/recurring) aren't detected again.
 
+## MCP Servers
+
+Besides Securo's own tools, an agent can use tools from other MCP servers, such as a web reader, a search engine or a code host. They are listed under **Agents → AI providers → MCP servers**, next to Securo's built-in server and any the instance sets. A workspace owner adds one in two ways:
+
+- **Add server**: a name, the server's http(s) address and, optionally, one header with a key (for example `Authorization: Bearer <key>`; a key pasted alone in `Authorization` is sent as `Bearer <key>`). The key is kept encrypted and never shown again. A server added by hand can be on your own network
+- **From a plugin**: a plugin can bring MCP servers without running any code (see [Plugins](/docs/features/plugins)). Installing it adds the server, **Set up** asks for the values it needs, and removing the plugin removes the server. A plugin's server is reached only on public addresses, on the hosts the plugin declares
+
+**Check** asks a server for its tools. A server's tools reach an agent only after you switch them on in that agent's **Tools** tab, and the tab names any server that didn't answer, so missing tools aren't mistaken for none. Only the owner adds, changes or removes servers; other members see the list.
+
+Each server gets only what was set for it, never a Securo token, and its address is never logged, since some services take the key in the address. Servers must speak MCP over HTTP: servers that only accept signing in with OAuth, or that run as a local command, aren't supported. Workspace servers are left out of backups, like AI providers, so after a restore add them again or reinstall their plugin.
+
+Whoever runs the instance can also give every workspace's agents internal servers with `AGENTS_EXTRA_MCP_SERVERS` (`URL[|name]`, comma separated). Those get a token only they accept.
+
+## Routines
+
+A routine is work an agent does on its own, on a schedule: what to check, with what goal, and when it is worth telling you. Create one with **New routine** on the agent's **Routines** tab, or ask the agent in the chat to set one up: it proposes it as a card, and nothing exists until you apply it. A routine runs every few hours, every day, on chosen weekdays, every month, or once, at times read in the workspace's timezone.
+
+Each run happens as the person who set the routine up, in a conversation of its own, and reads the routine's last reports to tell news apart. Under **Report**, pick **Only when there is something new** or **Every time**. A report arrives as a [notification](/docs/features/notifications) and opens on the **Routines** tab, where **Ask about this** carries it on as an ordinary conversation and **Run now** starts a run right away. From the chat, the agent can also list routines, read their reports, and propose to change, pause, remove or run one.
+
+A routine runs one at a time, a run that takes longer than 10 minutes fails, and five failures pause the routine, as does its creator leaving the workspace. An agent can have up to twenty routines. Runs use the Celery worker and beat the stack already has, with nothing else to set.
+
+## Memory
+
+Agents remember what they learn in conversations: your pay day, your employer, how you like answers. Alongside the first answer of a turn, a short call to the agent's own model reads your message and says what to add, update or forget. The agent itself has no memory tool, so a page or document a tool brings in can't plant an entry. Each save shows in the chat as one line (**Remembered:**, **Updated:** or **Forgot:**) with **Undo**.
+
+Facts **about you** are yours alone: only you see them, they are used only in your conversations, and they are deleted with your account. General entries are read by everyone in the workspace, and by every agent unless kept for one ("with you, be blunt"). The **Memory** section of the agent's **Knowledge** tab lists, adds, edits and forgets entries, moves them between agents, and turns memory off for that agent with **Remember across conversations**.
+
+Memory holds up to 40 entries and 4,000 characters, counting every agent's, and the chat says when it is full. Secrets such as a PIN are not saved. Routines read memory but learn nothing.
+
 ## Chatting with an Agent
 
 Open an agent and use the **Chat** tab to talk to it. Conversations are multi-turn and stream responses as they're generated. The agent is aware of the page you're on, so you can ask about "this list" or "this transaction" and it understands the context. Past conversations are saved and listed in the sidebar.
 
+Once you send a message, the answer keeps going on the server: closing the tab, reloading or losing the network doesn't stop it, and opening the conversation again, in this browser or another one, shows the answer arriving from where it is. A second message waits until the answer finishes, and **Stop** cancels it. An answer cut off by the server (a restart, Redis out of reach) shows as interrupted.
+
 A message can be up to 4,000 characters. Since every message spends tokens with your LLM provider, the chat is limited per client address to `AGENTS_CHAT_RATE_LIMIT_PER_MINUTE` messages a minute (default `30`; a turn that runs several tools is still one message). Lower it, to `5` for example, on a public demo, or set `0` to turn the limit off. The limit is counted in Redis, and the client address is read through `TRUSTED_PROXY_HOPS` (see [Docker](/docs/deployment/docker)), so behind a proxy set that too, or every visitor shares one limit.
+
+### Opening Securo's Pages
+
+Ask to see something ("take me to last month's uncategorized transactions") and the agent opens the page with its filters set. When you asked to go somewhere, the page opens as the reply arrives; otherwise the reply carries a card with an **Open** button. The floating chat stays beside the page, and links to Securo in an answer open in place. Routines can't open pages.
+
+### Attaching Photos and PDFs
+
+**Attach a photo or PDF** sends up to three files with a message, 10 MB together: PNG, JPEG or WebP photos, and PDFs. A photo goes to the model as an image, so the agent's model must read images (the chat says so when it doesn't). A PDF goes as its text, and a scanned one as images of its first four pages; a password-protected PDF is refused. With a receipt or an invoice, the agent offers to record it as a proposal you confirm; a bank statement with many lines is better brought in through [Import](/docs/features/import).
+
+Files are read for that one message and never stored. The conversation keeps only their names, kinds and sizes, so to ask about a file in a later message, attach it again. Photos show as thumbnails, and any file opens larger on click. The file goes to the agent's provider; with a local model it never leaves your machine.
 
 ## The Global Chat
 
 Press **⌘J** (or **Ctrl+J**) anywhere in Securo to open the global chat — a slide-over panel powered by your **default agent**. It's the fastest way to ask a quick question without leaving the page you're on. You can switch agents, start a new conversation, or browse recent ones from the panel header.
+
+Click **Open as floating window** in the header to pop the chat out of the side panel into a window you drag by its header (or move with the arrow keys on its grip), and **Dock to the side** to put it back. The browser remembers the mode and where the window was. Drag any edge or corner of the window to resize it (Shift and the arrow keys on the grip do it from the keyboard), and double-click a handle to get the preferred size back. On phones the chat stays a panel.
+
+While the agent works, a status line says whether it is thinking or what it is doing ("Checking your accounts…", "Looking through your transactions…"). The tools a reply used fold into one **Tool calls** line that opens on click to show each call's arguments and result, also in conversations you reopen. Suggestions the agent proposes stay visible as cards.
+
+Messages show as bubbles: the agent's beside the Securo mark, with its name above the reply, and yours on the other side. While an answer is on its way, a typing bubble says what the agent is doing. The time sits above the first message and above any that comes after a fifteen-minute pause or on another day.
+
+While an answer runs, a ring turns around the agent button's icon, and hovering the button lists what each running answer was asked, what it is doing (thinking, writing, using a tool) and for how long; a click opens its conversation. Answers that finished while the chat was closed are counted on the button until you see them.

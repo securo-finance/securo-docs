@@ -1,6 +1,6 @@
 ---
 title: First Launch
-description: Create your admin account, see what Securo sets up for you, and take the guided tour.
+description: Create your admin account, see what Securo sets up for you, and answer a short first conversation.
 ---
 
 On a brand-new install Securo has no users yet, so opening **http://localhost:3000** takes you straight to the setup screen. This screen only exists while the instance is empty: once the first account is created, it redirects to the regular login page.
@@ -27,15 +27,21 @@ Submitting the form sets up a ready-to-use instance:
 
 There is no starting balance to enter and nothing else to configure up front. You can rename or remove any of this later.
 
-## The Guided Tour
+## A Short First Conversation
 
-After setup you land on the [Dashboard](/docs/features/dashboard) and a short six-step tour points out the essentials: the sidebar navigation, the dashboard itself, accounts, transactions, file import, and categories. You can skip it at any point, it exists purely to orient you.
+After setup, Securo opens on its logo and a welcome, then asks a few questions you answer with a tap: your name (skipped when the account already has one), who the workspace is for, what you hope Securo helps with, and where your numbers come from. You can skip it at any point.
+
+The answers shape the **first steps** card on the [Dashboard](/docs/features/dashboard): it numbers the steps and puts the next one first, with a **Start** button. A couple, a family, or a business where several people spend also gets a step to [invite them](/docs/features/workspaces). Picking a business from a personal workspace takes you to your business workspace, or opens one.
+
+If the workspace has an agent for the [global chat](/docs/features/agents#the-global-chat), you can also answer in a sentence of your own, and the agent may ask one follow-up question. When the conversation ends, the chat opens with the agent's first look at your own numbers, and the goal or budget it suggests comes as proposals you apply in one click.
+
+Every new account gets this conversation, including people who sign up later. Accounts created before v0.25.0 don't see it.
 
 ## Installing as an App
 
 Securo installs as a web app. Once you have it open in a supported browser, use the browser's **install** option (usually in the address bar or the browser menu) and Securo gets its own icon and opens in its own window, apart from your tabs. It is still the same self-hosted instance, it just launches like a local app. Once installed, the app opens even without a connection (your data still comes from the server once it's back), and a tab left open across a server update reloads itself instead of going blank.
 
-## After the Tour
+## What to Do Next
 
 From here, we recommend:
 

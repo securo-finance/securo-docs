@@ -78,7 +78,7 @@ O catálogo é reconstruído a cada 6 horas. Seu plugin aparece depois da próxi
 | `license` | A licença do plugin, por exemplo `MIT` |
 | `min_securo_version` | O Securo mais antigo que consegue instalá-lo. Plugins existem a partir da `0.19.0` |
 | `workspaces` | Opcional. Os tipos de workspace a que ele se destina: `["personal"]`, `["business"]` ou os dois. Se ficar de fora, serve para os dois. O plugin não pode ser instalado num tipo que não está na lista |
-| `contributes` | O que o plugin adiciona: `category_groups`, `categories`, `rules`, `themes` e `reports` |
+| `contributes` | O que o plugin adiciona: `category_groups`, `categories`, `rules`, `themes`, `reports`, `widgets` e `mcp_servers` |
 
 ### Texto traduzido
 
@@ -272,6 +272,37 @@ Um widget lê as contas em vista no dashboard. Um widget de consulta mostra o to
 Um relatório ou widget de plugin lê no máximo 731 dias (cerca de dois anos) de dados; pedir mais faz a API responder 422. A página de relatórios corta um período maior para os últimos 731 dias e diz na aba qual intervalo leu.
 
 A view que o código de um plugin devolve é checada antes de ser desenhada: no máximo 24 blocos, 12 séries num gráfico, 1.000 pontos numa série e 12.000 pontos de gráfico na view inteira (`len(x) * número de séries`, somado entre os gráficos). Um gráfico no limite por gráfico (12 séries de 1.000 pontos) cabe exatamente no total. Uma view acima de qualquer um desses é recusada com 502, e a mensagem diz o motivo ("the report returned an invalid view: ..."). O Securo não reduz os pontos por conta própria, então um plugin que precisa mostrar mais deve agregar: menos pontos por série, ou menos gráficos.
+
+### Servidores MCP
+
+Um plugin pode dar aos [agentes](/pt-BR/docs/features/agents#servidores-mcp) ferramentas de um servidor MCP que ele não roda. É uma descrição, então não precisa de `runtime`: onde o servidor está, o que enviar a ele e os campos que a pessoa preenche ao configurá-lo. Um plugin pode declarar até 10.
+
+```json
+"network": [
+  { "host": "mcp.example.com", "purpose": "O servidor MCP da Example que os seus agentes chamam" }
+],
+"contributes": {
+  "mcp_servers": [
+    {
+      "key": "example",
+      "name": { "en": "Example search", "pt-BR": "Busca Example" },
+      "url": "https://mcp.example.com/mcp",
+      "headers": { "Authorization": "Bearer {{api_key}}" },
+      "fields": [{ "key": "api_key", "label": "Chave de API", "secret": true }]
+    }
+  ]
+}
+```
+
+| Campo | Descrição |
+|-------|-----------|
+| `key` | Até 40 caracteres, sem `__` e sem terminar em `_`: as chamadas de ferramenta a levam como `<key>__<ferramenta>` |
+| `name`, `description` | Mostrados na lista de servidores MCP |
+| `url` | Em `https`, num host declarado em `network`. Um campo pode preencher o caminho ou a query, nunca o host |
+| `headers` | Até 10. O Securo define sozinho os cabeçalhos do protocolo (`Host`, `Content-Type`, `Accept`, `Mcp-Session-Id`, `Cookie` e afins), então esses são recusados |
+| `fields` | Até 10 campos de texto (sem arquivos), com `key`, `label`, `secret` e `required` como num [formulário de conexão](/pt-BR/docs/features/plugins/code). `{{campo}}` em `url` ou `headers` é trocado pelo que a pessoa preencheu, guardado criptografado |
+
+Um plugin de servidor MCP precisa de `network` mesmo sem código. O servidor só é acessado quando todos os endereços para os quais o host resolve são públicos, e ele nunca recebe um token do Securo. O catálogo só oferece esses plugins em instâncias com os agentes habilitados, e uma atualização mantém os valores já preenchidos.
 
 ## Testando Localmente
 

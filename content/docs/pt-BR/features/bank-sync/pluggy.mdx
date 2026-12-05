@@ -63,6 +63,31 @@ Reinicie o backend depois de atualizar o ambiente. O Securo detecta os provedore
 
 Você não precisa copiar IDs. O widget cuida do fluxo de autenticação, e o Securo guarda a conexão internamente. Depois de conectar, suas contas bancárias aparecem junto com as contas manuais na página de Contas. Se o banco que você procura não aparecer no pop-up, é porque ele ainda não foi conectado no MeuPluggy — volte ao passo 2.
 
+## Webhook (opcional)
+
+Sem webhook, o Securo sincroniza as conexões da Pluggy no agendamento de hora em hora. Com uma conta licenciada da Pluggy, ela pode avisar o Securo quando algo mudou, e a conexão sincroniza na hora. Para isso, sua instância precisa estar acessível pela internet via HTTPS.
+
+1. No [Pluggy Dashboard](https://dashboard.pluggy.ai), abra sua aplicação e vá em **Webhooks**
+2. Aponte um webhook para `https://<seu domínio>/api/webhooks/pluggy`
+3. Escolha **Generate signing secret** e coloque o segredo no `.env`:
+
+```bash
+PLUGGY_WEBHOOK_SECRET=whsec_...
+```
+
+4. Aplique com `docker compose up -d` (`docker compose restart` mantém os valores antigos). No Kubernetes, o mesmo valor é `secret.pluggyWebhookSecret` no chart do Helm
+
+Com o segredo vazio, que é o padrão, a rota não existe. Cada notificação é conferida pela assinatura, e eventos repetidos ou de outros clientes são descartados. Uma notificação só coloca trabalho na fila: uma sincronização quando um item é criado ou atualizado, e uma nova leitura do status do item na API da Pluggy em caso de erro, MFA pendente ou exclusão. Com o webhook ligado, a rotina de hora em hora ainda pede à Pluggy que atualize cada item uma vez por dia, para que um conector sem auto-sync continue atualizando.
+
+### Trocando o segredo
+
+A Pluggy assina com o segredo novo assim que você o regenera e nunca reenvia uma notificação respondida com 401, então troque nesta ordem, aplicando o `.env` depois de cada passo:
+
+1. Defina `PLUGGY_WEBHOOK_ROTATING=true`: uma assinatura que não confere passa a responder 503, que a Pluggy tenta de novo
+2. Escolha **Regenerate** no Pluggy Dashboard e copie o segredo novo
+3. Coloque o segredo novo em `PLUGGY_WEBHOOK_SECRET` e o antigo em `PLUGGY_WEBHOOK_SECRET_PREVIOUS`. As notificações reenviadas passam a conferir
+4. Alguns minutos depois, esvazie `PLUGGY_WEBHOOK_SECRET_PREVIOUS` e defina `PLUGGY_WEBHOOK_ROTATING=false`, para que uma assinatura errada volte a ser recusada com 401
+
 ## Reconectando
 
 Se uma conexão expirar ou apresentar erro, clique em **Reconectar** na conexão afetada. O Securo reabre o widget usando a conexão existente, então você só precisa se autenticar novamente no banco. Nenhuma conexão nova é criada — a existente é atualizada.
