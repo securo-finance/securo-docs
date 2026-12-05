@@ -136,6 +136,22 @@ Cada servidor recebe só o que foi configurado para ele, nunca um token do Secur
 
 Quem administra a instância também pode dar aos agentes de todos os workspaces servidores internos com `AGENTS_EXTRA_MCP_SERVERS` (`URL[|nome]`, separados por vírgula). Esses recebem um token que só eles aceitam.
 
+## Rotinas
+
+Uma rotina é um trabalho que o agente faz sozinho, num horário: o que conferir, com que objetivo e quando vale a pena avisar você. Crie uma com **Nova rotina** na aba **Rotinas** do agente, ou peça no chat para o agente montar uma: ele a propõe como um cartão, e nada existe até você aplicar. Uma rotina roda a cada algumas horas, todo dia, em dias da semana escolhidos, todo mês ou uma vez só, em horários lidos no fuso do workspace.
+
+Cada execução acontece como a pessoa que criou a rotina, numa conversa própria, e lê os últimos relatórios da rotina para separar o que é novidade. Em **Relatório**, escolha **Só quando houver novidade** ou **Toda vez**. O relatório chega como [notificação](/pt-BR/docs/features/notifications) e abre na aba **Rotinas**, onde **Perguntar sobre isso** continua o assunto como uma conversa normal e **Executar agora** começa uma execução na hora. Pelo chat, o agente também lista as rotinas, lê os relatórios e propõe mudar, pausar, remover ou rodar uma.
+
+Cada rotina roda uma execução por vez, uma execução que passa de 10 minutos falha, e cinco falhas pausam a rotina, assim como a saída de quem a criou do workspace. Um agente pode ter até vinte rotinas. As execuções usam o worker e o beat do Celery que a stack já tem, sem nada a mais para configurar.
+
+## Memória
+
+Os agentes lembram o que aprendem nas conversas: o dia do seu pagamento, onde você trabalha, como você prefere as respostas. Junto com a primeira resposta de um turno, uma chamada curta ao próprio modelo do agente lê a sua mensagem e diz o que acrescentar, atualizar ou esquecer. O agente em si não tem ferramenta de memória, então uma página ou documento trazido por uma ferramenta não consegue plantar uma entrada. Cada registro aparece no chat como uma linha (**Lembrei:**, **Atualizei:** ou **Esqueci:**) com **Desfazer**.
+
+Os fatos **sobre você** são só seus: só você os vê, eles valem só nas suas conversas e são apagados junto com a sua conta. As entradas gerais são lidas por todos no workspace, e por todos os agentes, a não ser que fiquem com um só ("com você, seja direto"). A seção **Memória** da aba **Conhecimento** do agente lista, acrescenta, edita e esquece entradas, move entre agentes e desliga a memória daquele agente em **Lembrar entre conversas**.
+
+A memória guarda até 40 entradas e 4.000 caracteres, contando as de todos os agentes, e o chat avisa quando ela enche. Segredos como um PIN não são guardados. As rotinas leem a memória, mas não aprendem nada.
+
 ## Conversando com um Agente
 
 Abra um agente e use a aba **Chat** para falar com ele. As conversas são de múltiplos turnos e exibem as respostas em streaming conforme são geradas. O agente conhece a página em que você está, então você pode perguntar sobre "esta lista" ou "esta transação" e ele entende o contexto. Conversas anteriores ficam salvas e listadas na barra lateral.
@@ -143,6 +159,10 @@ Abra um agente e use a aba **Chat** para falar com ele. As conversas são de mú
 Depois que você envia uma mensagem, a resposta continua no servidor: fechar a aba, recarregar a página ou perder a rede não a interrompe, e abrir a conversa de novo, neste navegador ou em outro, mostra a resposta chegando de onde ela está. Uma segunda mensagem espera a resposta terminar, e **Parar** a cancela. Uma resposta cortada pelo servidor (um reinício, o Redis fora do ar) aparece como interrompida.
 
 Uma mensagem pode ter até 4.000 caracteres. Como cada mensagem gasta tokens do seu provedor de LLM, o chat é limitado por endereço de cliente a `AGENTS_CHAT_RATE_LIMIT_PER_MINUTE` mensagens por minuto (padrão `30`; um turno que roda várias ferramentas continua sendo uma mensagem). Baixe para `5`, por exemplo, numa demo pública, ou use `0` para desligar o limite. A contagem fica no Redis, e o endereço do cliente é lido via `TRUSTED_PROXY_HOPS` (veja [Docker](/pt-BR/docs/deployment/docker)), então atrás de um proxy configure isso também, ou todos os visitantes dividem o mesmo limite.
+
+### Abrindo Páginas do Securo
+
+Peça para ver algo ("me leva para as transações sem categoria do mês passado") e o agente abre a página com os filtros aplicados. Quando você pediu para ir a algum lugar, a página abre enquanto a resposta chega; senão a resposta traz um cartão com o botão **Abrir**. O chat flutuante fica ao lado da página, e links para o Securo numa resposta abrem ali mesmo. Rotinas não abrem páginas.
 
 ### Anexando Fotos e PDFs
 
@@ -157,5 +177,7 @@ Pressione **⌘J** (ou **Ctrl+J**) em qualquer lugar do Securo para abrir o chat
 Clique em **Abrir como janela flutuante** no cabeçalho para tirar o chat do painel lateral e abri-lo numa janela que você arrasta pelo cabeçalho (ou move com as setas do teclado na alça), e em **Fixar na lateral** para devolvê-lo. O navegador lembra o modo e onde a janela estava. Arraste qualquer borda ou canto da janela para redimensioná-la (Shift e as setas do teclado na alça fazem o mesmo), e dê um clique duplo numa alça para voltar ao tamanho preferido. No celular o chat continua como painel.
 
 Enquanto o agente trabalha, uma linha de status diz se ele está pensando ou o que está fazendo ("Consultando suas contas…", "Olhando suas transações…"). As ferramentas que uma resposta usou se juntam numa linha **Chamadas de ferramenta**, que abre com um clique e mostra os argumentos e o resultado de cada chamada, também nas conversas que você reabre. As sugestões que o agente propõe continuam visíveis como cartões.
+
+As mensagens aparecem em balões: as do agente ao lado da marca do Securo, com o nome dele acima da resposta, e as suas do outro lado. Enquanto a resposta está a caminho, um balão de digitação diz o que o agente está fazendo. O horário fica acima da primeira mensagem e de qualquer uma que venha depois de uma pausa de quinze minutos ou em outro dia.
 
 Enquanto uma resposta roda, um anel gira em volta do ícone do botão do agente, e passar o mouse sobre o botão lista o que foi pedido em cada resposta em andamento, o que ela está fazendo (pensando, escrevendo, usando uma ferramenta) e há quanto tempo; um clique abre a conversa. Respostas que terminaram com o chat fechado ficam contadas no botão até você vê-las.

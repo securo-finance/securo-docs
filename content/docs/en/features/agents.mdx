@@ -136,6 +136,22 @@ Each server gets only what was set for it, never a Securo token, and its address
 
 Whoever runs the instance can also give every workspace's agents internal servers with `AGENTS_EXTRA_MCP_SERVERS` (`URL[|name]`, comma separated). Those get a token only they accept.
 
+## Routines
+
+A routine is work an agent does on its own, on a schedule: what to check, with what goal, and when it is worth telling you. Create one with **New routine** on the agent's **Routines** tab, or ask the agent in the chat to set one up: it proposes it as a card, and nothing exists until you apply it. A routine runs every few hours, every day, on chosen weekdays, every month, or once, at times read in the workspace's timezone.
+
+Each run happens as the person who set the routine up, in a conversation of its own, and reads the routine's last reports to tell news apart. Under **Report**, pick **Only when there is something new** or **Every time**. A report arrives as a [notification](/docs/features/notifications) and opens on the **Routines** tab, where **Ask about this** carries it on as an ordinary conversation and **Run now** starts a run right away. From the chat, the agent can also list routines, read their reports, and propose to change, pause, remove or run one.
+
+A routine runs one at a time, a run that takes longer than 10 minutes fails, and five failures pause the routine, as does its creator leaving the workspace. An agent can have up to twenty routines. Runs use the Celery worker and beat the stack already has, with nothing else to set.
+
+## Memory
+
+Agents remember what they learn in conversations: your pay day, your employer, how you like answers. Alongside the first answer of a turn, a short call to the agent's own model reads your message and says what to add, update or forget. The agent itself has no memory tool, so a page or document a tool brings in can't plant an entry. Each save shows in the chat as one line (**Remembered:**, **Updated:** or **Forgot:**) with **Undo**.
+
+Facts **about you** are yours alone: only you see them, they are used only in your conversations, and they are deleted with your account. General entries are read by everyone in the workspace, and by every agent unless kept for one ("with you, be blunt"). The **Memory** section of the agent's **Knowledge** tab lists, adds, edits and forgets entries, moves them between agents, and turns memory off for that agent with **Remember across conversations**.
+
+Memory holds up to 40 entries and 4,000 characters, counting every agent's, and the chat says when it is full. Secrets such as a PIN are not saved. Routines read memory but learn nothing.
+
 ## Chatting with an Agent
 
 Open an agent and use the **Chat** tab to talk to it. Conversations are multi-turn and stream responses as they're generated. The agent is aware of the page you're on, so you can ask about "this list" or "this transaction" and it understands the context. Past conversations are saved and listed in the sidebar.
@@ -143,6 +159,10 @@ Open an agent and use the **Chat** tab to talk to it. Conversations are multi-tu
 Once you send a message, the answer keeps going on the server: closing the tab, reloading or losing the network doesn't stop it, and opening the conversation again, in this browser or another one, shows the answer arriving from where it is. A second message waits until the answer finishes, and **Stop** cancels it. An answer cut off by the server (a restart, Redis out of reach) shows as interrupted.
 
 A message can be up to 4,000 characters. Since every message spends tokens with your LLM provider, the chat is limited per client address to `AGENTS_CHAT_RATE_LIMIT_PER_MINUTE` messages a minute (default `30`; a turn that runs several tools is still one message). Lower it, to `5` for example, on a public demo, or set `0` to turn the limit off. The limit is counted in Redis, and the client address is read through `TRUSTED_PROXY_HOPS` (see [Docker](/docs/deployment/docker)), so behind a proxy set that too, or every visitor shares one limit.
+
+### Opening Securo's Pages
+
+Ask to see something ("take me to last month's uncategorized transactions") and the agent opens the page with its filters set. When you asked to go somewhere, the page opens as the reply arrives; otherwise the reply carries a card with an **Open** button. The floating chat stays beside the page, and links to Securo in an answer open in place. Routines can't open pages.
 
 ### Attaching Photos and PDFs
 
@@ -157,5 +177,7 @@ Press **⌘J** (or **Ctrl+J**) anywhere in Securo to open the global chat — a 
 Click **Open as floating window** in the header to pop the chat out of the side panel into a window you drag by its header (or move with the arrow keys on its grip), and **Dock to the side** to put it back. The browser remembers the mode and where the window was. Drag any edge or corner of the window to resize it (Shift and the arrow keys on the grip do it from the keyboard), and double-click a handle to get the preferred size back. On phones the chat stays a panel.
 
 While the agent works, a status line says whether it is thinking or what it is doing ("Checking your accounts…", "Looking through your transactions…"). The tools a reply used fold into one **Tool calls** line that opens on click to show each call's arguments and result, also in conversations you reopen. Suggestions the agent proposes stay visible as cards.
+
+Messages show as bubbles: the agent's beside the Securo mark, with its name above the reply, and yours on the other side. While an answer is on its way, a typing bubble says what the agent is doing. The time sits above the first message and above any that comes after a fifteen-minute pause or on another day.
 
 While an answer runs, a ring turns around the agent button's icon, and hovering the button lists what each running answer was asked, what it is doing (thinking, writing, using a tool) and for how long; a click opens its conversation. Answers that finished while the chat was closed are counted on the button until you see them.

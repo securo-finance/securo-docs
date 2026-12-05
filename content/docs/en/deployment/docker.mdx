@@ -379,6 +379,13 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **New browsers open in the light theme and in the account's language.** A theme or language someone already picked stays
 - **The backend image installs its packages with `uv sync` into `/opt/venv`,** and the Compose files now set `working_dir: /app` on every service built from it, which fixes migrations on some podman-compose setups. If you keep your own compose file, add `working_dir: /app` to `migrate`, `backend`, `celery-worker` and `celery-beat`
 
+### Updating to v0.25.0
+
+- **The API turns PostgreSQL JIT off on its own connections,** so a database created before v0.23.0 gets the same speed-up as a new one. `DB_JIT=on` brings the PostgreSQL default back on both
+- **`docker-compose.prod.yml` reads `WEB_CONCURRENCY`** (default `1`) to run more API processes. Each one keeps its own database pool, so keep `WEB_CONCURRENCY` × (`DB_POOL_SIZE` + `DB_MAX_OVERFLOW`) under the database's `max_connections` (see [Other Tuning Knobs](#other-tuning-knobs))
+- **A new account starts with a short conversation** instead of the language dialog and the sidebar tour (see [First Launch](/docs/getting-started/first-launch)). Accounts that already exist are not affected
+- **The Compose files and the Helm chart pass the Pluggy webhook settings** to the containers. If you keep your own compose file and want the [webhook](/docs/features/bank-sync/pluggy#webhook-optional), add `PLUGGY_WEBHOOK_SECRET`, `PLUGGY_WEBHOOK_SECRET_PREVIOUS` and `PLUGGY_WEBHOOK_ROTATING` to the backend's environment
+
 ## Monitoring
 
 Check logs for any issues:

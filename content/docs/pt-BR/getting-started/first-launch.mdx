@@ -1,6 +1,6 @@
 ---
 title: Primeira Inicialização
-description: Crie sua conta de administrador, veja o que o Securo configura para você e faça o tour guiado.
+description: Crie sua conta de administrador, veja o que o Securo configura para você e responda uma conversa curta de boas-vindas.
 ---
 
 Em uma instalação nova o Securo ainda não tem usuários, então abrir **http://localhost:3000** leva você direto para a tela de configuração. Essa tela só existe enquanto a instância está vazia: assim que a primeira conta é criada, ela passa a redirecionar para a página normal de login.
@@ -27,15 +27,21 @@ Ao enviar o formulário, a instância já fica pronta para uso:
 
 Não há saldo inicial para preencher nem nada mais para configurar de antemão. Tudo isso pode ser renomeado ou removido depois.
 
-## O Tour Guiado
+## Uma Conversa Curta de Boas-vindas
 
-Depois da configuração você chega ao [Dashboard](/pt-BR/docs/features/dashboard) e um tour rápido de seis passos aponta o essencial: a navegação lateral, o próprio dashboard, contas, transações, importação de arquivos e categorias. Dá para pular a qualquer momento, ele existe só para orientar.
+Depois da configuração, o Securo abre com o logo e uma mensagem de boas-vindas, e então faz algumas perguntas que você responde com um toque: seu nome (pulado quando a conta já tem um), para quem é o workspace, como você espera que o Securo ajude e de onde vêm os seus números. Dá para pular a qualquer momento.
+
+As respostas montam o cartão de **primeiros passos** no [Dashboard](/pt-BR/docs/features/dashboard): ele numera os passos e põe o próximo em primeiro, com um botão **Começar**. Um casal, uma família ou uma empresa em que várias pessoas gastam ganha também um passo para [convidá-las](/pt-BR/docs/features/workspaces). Escolher empresa a partir de um workspace pessoal leva você ao seu workspace empresarial, ou abre um.
+
+Se o workspace tem um agente para o [chat global](/pt-BR/docs/features/agents#o-chat-global), você também pode responder com uma frase sua, e o agente pode fazer uma pergunta a mais. Quando a conversa termina, o chat abre com o primeiro olhar do agente sobre os seus números, e a meta ou o orçamento que ele sugere chegam como propostas que você aplica com um clique.
+
+Toda conta nova passa por essa conversa, inclusive quem se cadastra depois. Contas criadas antes da v0.25.0 não a veem.
 
 ## Instalar como app
 
 O Securo instala como aplicação web. Com ele aberto em um navegador compatível, use a opção **instalar** do navegador (normalmente na barra de endereço ou no menu do navegador) e o Securo ganha ícone próprio e abre em janela própria, separado das abas. Continua sendo a mesma instância auto-hospedada, só que abre como um app local. Depois de instalado, o app abre mesmo sem conexão (os dados continuam vindo do servidor quando a conexão volta), e uma aba aberta durante uma atualização do servidor recarrega sozinha em vez de ficar em branco.
 
-## Depois do Tour
+## Próximos Passos
 
 A partir daqui, recomendamos:
 

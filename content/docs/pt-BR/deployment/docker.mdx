@@ -379,6 +379,13 @@ A v0.22.0 reforça o `docker-compose.prod.yml`. Confira o seu `.env` **antes** d
 - **Navegadores novos abrem no tema claro e no idioma da conta.** O tema ou o idioma que alguém já escolheu continua
 - **A imagem do backend instala os pacotes com `uv sync` em `/opt/venv`,** e os arquivos do Compose agora definem `working_dir: /app` em todo serviço feito a partir dela, o que corrige as migrações em algumas instalações com podman-compose. Se você mantém um compose próprio, adicione `working_dir: /app` em `migrate`, `backend`, `celery-worker` e `celery-beat`
 
+### Atualizando para a v0.25.0
+
+- **A API desliga o JIT do PostgreSQL nas próprias conexões,** então um banco criado antes da v0.23.0 ganha a mesma aceleração de um banco novo. `DB_JIT=on` traz o padrão do PostgreSQL de volta nos dois
+- **O `docker-compose.prod.yml` lê `WEB_CONCURRENCY`** (padrão `1`) para rodar mais processos da API. Cada um mantém o próprio pool de conexões, então mantenha `WEB_CONCURRENCY` × (`DB_POOL_SIZE` + `DB_MAX_OVERFLOW`) abaixo do `max_connections` do banco (veja [Outros ajustes](#outros-ajustes))
+- **Uma conta nova começa com uma conversa curta** no lugar da escolha de idioma e do tour pela barra lateral (veja [Primeira Inicialização](/pt-BR/docs/getting-started/first-launch)). Contas que já existem não mudam
+- **Os arquivos do Compose e o chart do Helm repassam as configurações do webhook da Pluggy** para os containers. Se você mantém um compose próprio e quer o [webhook](/pt-BR/docs/features/bank-sync/pluggy#webhook-opcional), adicione `PLUGGY_WEBHOOK_SECRET`, `PLUGGY_WEBHOOK_SECRET_PREVIOUS` e `PLUGGY_WEBHOOK_ROTATING` ao ambiente do backend
+
 ## Monitoramento
 
 Verifique os logs em busca de problemas:
