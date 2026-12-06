@@ -134,6 +134,8 @@ O cabeçalho só é lido depois de um proxy cujo endereço esteja em `TRUSTED_PR
 
 O nginx embutido resolve o backend pelo DNS da plataforma na inicialização, o que funciona igual em Docker, Podman e Kubernetes. Se a sua plataforma precisar de um resolvedor específico, defina `NGINX_RESOLVER` no serviço do frontend.
 
+O nginx embutido também limita o tamanho do corpo de uma requisição a `30m`, o bastante para o maior upload que o backend aceita por padrão (25 MB para um arquivo da base de conhecimento dos agentes, 10 MB para anexos e documentos) mais a sobra do formulário. Se você aumentar `AGENTS_KNOWLEDGE_MAX_FILE_SIZE_MB`, `STORAGE_MAX_FILE_SIZE_MB` ou `DOCUMENT_AI_MAX_FILE_SIZE_MB`, aumente também `NGINX_CLIENT_MAX_BODY_SIZE` no serviço do frontend para cima disso, ou o nginx recusa os maiores uploads com um 413. Uma sincronização bancária manual, que na primeira vez depois de reconectar busca todo o histórico, tem até 5 minutos para passar por ele; depois disso, o app avisa que a sincronização ainda pode terminar em segundo plano.
+
 Se quem roda na frente é o **Traefik**, o serviço do frontend aceita os labels dele como opt-in: defina `TRAEFIK_ENABLE=true` e `TRAEFIK_NETWORK=<a rede em que o Traefik escuta>` (opcionalmente `TRAEFIK_RESOURCE_NAME`, único por implantação). Desligado por padrão, então configurações existentes ficam intactas.
 
 ### Outros ajustes

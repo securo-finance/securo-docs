@@ -134,6 +134,8 @@ The header is only read past a proxy whose address is in `TRUSTED_PROXY_NETWORKS
 
 The bundled nginx resolves the backend through the platform's DNS at startup, which works on Docker, Podman and Kubernetes alike. If your platform needs a specific resolver, set `NGINX_RESOLVER` on the frontend service.
 
+The bundled nginx also caps the size of a request body at `30m`, enough for the largest upload the backend accepts by default (25 MB for an agents knowledge file, 10 MB for attachments and documents) plus the form's overhead. If you raise `AGENTS_KNOWLEDGE_MAX_FILE_SIZE_MB`, `STORAGE_MAX_FILE_SIZE_MB` or `DOCUMENT_AI_MAX_FILE_SIZE_MB`, raise `NGINX_CLIENT_MAX_BODY_SIZE` on the frontend service above it too, or nginx turns the largest uploads away with a 413. A manual bank sync, which on a first sync after reconnecting fetches the whole history, gets up to 5 minutes through it; past that, the app says the sync may still finish in the background.
+
 If you run **Traefik** instead of wiring your own proxy, the frontend service supports its labels as an opt-in: set `TRAEFIK_ENABLE=true` and `TRAEFIK_NETWORK=<the network Traefik listens on>` (optionally `TRAEFIK_RESOURCE_NAME`, unique per deployment). Off by default, so existing setups are untouched.
 
 ### Other Tuning Knobs
