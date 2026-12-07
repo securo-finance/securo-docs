@@ -1,0 +1,11 @@
+docs: cover the v0.24.0 upgrade notes and the always-netted balance chart
+
+Add "Updating to v0.24.0" to the Docker guide in English and Portuguese:
+the one-time sign-out, invitations replacing the members endpoint, the
+light theme and account language for new browsers, and the backend image
+built with uv sync plus working_dir: /app on Compose services.
+
+The dashboard's balance chart now always nets reimbursements and the
+switch is gone (securo#2126); a collection still shows the real balance.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,12 @@
+docs: catch up with the app's main after v0.23.0
+
+- assets: reorder holdings within a wallet and drag from any empty part
+  of a row (securo#1941)
+- assets: "Show archived" only appears when visible wallets hold an
+  archived holding (securo#2000, securo#2004)
+- assets: the Assets page values each asset at today and leaves out
+  future-dated valuations (securo#1957)
+- agents: list_transactions and aggregate leave out opening-balance rows
+  unless include_opening_balance=true (securo#1999, securo#2003)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

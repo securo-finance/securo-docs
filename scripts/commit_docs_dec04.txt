@@ -1,0 +1,17 @@
+docs: cover the agent chat, MCP servers and API tuning merged after v0.24.0
+
+- Agents: AI providers (renamed from connections, one model per use),
+  voice input, attaching photos and PDFs, answers that keep running with
+  the chat closed, the floating and resizable chat window, live activity,
+  and MCP servers added by hand or through a plugin
+- Plugins: the mcp_servers contribution kind and its manifest fields
+- Dashboard: Create Rule after a quick category pick
+- Assets: annualized return and Calmar only over a full year, and when
+  the valuations limit the risk window
+- Docker and Kubernetes: WEB_CONCURRENCY, and DB_JIT on the API's own
+  connections
+
+From securo #2139, #2149, #2160, #2169, #2176, #2133, #2194, #2196,
+#2198, #2201 and #2202.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

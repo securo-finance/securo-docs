@@ -33,6 +33,14 @@ O acompanhamento vinculado mantém suas metas atualizadas automaticamente — co
 
 Uma meta vinculada a um cartão de crédito segue o saldo que a tela de Contas mostra, com as compras pendentes, então uma meta de "quitar o cartão" não aparece como alcançada enquanto o cartão ainda deve. Metas de ativo e de patrimônio usam o valor de cada ativo na data de hoje: uma avaliação com data futura ainda não conta.
 
+## Quitando uma Dívida
+
+Uma meta também pode acompanhar a quitação de um saldo negativo, como um cartão de crédito, um empréstimo ou um dinheiro que você deve. Coloque 0 no **Valor Alvo** (ou um marco negativo, como -5.000 no caminho de -10.000) e aparece o campo **Saldo inicial**: informe o saldo negativo original, ou deixe em branco para usar o saldo do momento em que você cria a meta. Funciona com o acompanhamento manual e com uma conta vinculada.
+
+Uma meta de quitação leva o selo **Quitação de dívida**. Em vez de "atual / alvo", o cartão mostra quanto falta da dívida ("4.000 de dívida restante", ou "até a meta" num marco negativo) e quanto você já pagou do total ("6.000 / 10.000 pagos"), e a barra de progresso mede o que você pagou desde o saldo inicial. Quando o saldo chega a zero, a meta aparece como **Quitada**; um marco negativo aparece como **Meta alcançada**. O widget do Painel mostra o mesmo.
+
+Um alvo de zero ou abaixo precisa de um saldo inicial menor que ele; sem isso, o Securo recusa a meta.
+
 ## Progresso e Status
 
 Cada meta mostra uma barra de progresso e um percentual em relação ao alvo. Quando uma meta tem data alvo, o Securo também mostra um status de **no ritmo** para você saber se está mantendo o passo:
