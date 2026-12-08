@@ -76,6 +76,19 @@ Rules are evaluated from the lowest priority number to the highest. Because the 
 
 The rules page lets you sort by **Priority**, **Name**, or **Category**, and a long list can be narrowed by searching the name or filtering by category, status (active or inactive) and action.
 
+## When No Rule Matches
+
+The categorization rules end with one last line, **When no rule matches**, which decides what happens to a transaction none of them categorized. By default it stays uncategorized. Choose **Ask an agent** and pick one of your [agents](/docs/features/agents) to have it read those transactions and pick a category:
+
+- **Suggest** (the default): the agent's choice waits in **Waiting for you**, next to the matching questions, with **Accept**, **Reject** and **Accept all**. Each suggestion says how sure the agent is
+- **Apply**: the agent sets the category itself. A category a person picked in the meantime wins, and you can still change it afterwards
+
+New transactions are read automatically, within a minute, and the model is called only when there is something to read. Transactions from before you picked the agent are left alone until you click **Categorize older ones**, which reads up to 200 at a time. The agent reads the description, payee, amount and date through its own AI provider, and only gets your workspace's categories to choose from. Split rows, transfer legs, opening balances and ignored rows are never sent.
+
+When the same payee has been accepted three times with the same category, Securo offers to **Create rule**, so the agent isn't needed for it anymore. While suggestions wait, a **Categories to review** [notification](/docs/features/notifications) shows how many; it has its own switch in the notification preferences.
+
+This line only appears when the AI agents are on (`AGENTS_ENABLED`), and costs nothing until an agent is picked.
+
 ## Matching Rules, Queue and History
 
 The Rules page has two more tabs, **Waiting for you** and **History**, and a **Matching rules** section under the categorization rules. These belong to [payment matching](/docs/features/reconciliation): the rules that bind an incoming payment to the invoice or recurring bill it settles, the questions it could not answer alone, and the record of what it did.

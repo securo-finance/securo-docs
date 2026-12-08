@@ -86,6 +86,17 @@ Charges are grouped by the store's name, so one service printed two ways is one 
 
 These items are found, not scheduled: they don't generate transactions or count in the month totals. To track one as a bill, create a schedule [from one of its transactions](#from-a-transaction).
 
+## Detected Recurring Items
+
+When a bank sync or a file import brings in new transactions, Securo looks for bills that repeat in those accounts and adds them to the list with a **Detected** label. It takes charges that come weekly, monthly, quarterly, every six months or yearly, at an amount within about 20% of their usual value, and that are still being charged. Credit card accounts are left to [Recurring on your cards](#recurring-on-your-cards).
+
+- **Nothing is generated**: a detected item never creates placeholder transactions; it waits for the real charge like a schedule with automatic generation off. Edit it to change that
+- **No duplicates**: a pattern that matches a recurring item you already have is skipped
+- **Deleting one is final**: a detected item you delete is not created again
+- **Undoing an import** removes the detected items only that import supported
+
+A first sync and every import look right away. Later syncs look at most once a day per workspace, and accounts synced in between are picked up afterwards. When new items are found, a [notification](/docs/features/notifications) links to the Recurring page filtered to what was detected, with the month totals counting only those; **Show all** brings back the full list.
+
 ## Price History
 
 Linked charges also tell you when a subscription gets more expensive. **View price history** on a schedule lists every price its posted charges have had, with the date each change happened, and notes when a change came **after a gap** of several days without charges. A schedule whose price moved recently gets a **Price changed** badge, and the page sums up the **recent price changes (last 30 days)**. The history needs at least 3 matched posted charges before it says anything.

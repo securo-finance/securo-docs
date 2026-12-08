@@ -76,6 +76,19 @@ As regras são avaliadas do menor número de prioridade para o maior. Como a cat
 
 A página de regras permite ordenar por **Prioridade**, **Nome** ou **Categoria**, e uma lista longa pode ser reduzida buscando pelo nome ou filtrando por categoria, situação (ativa ou inativa) e ação.
 
+## Quando Nenhuma Regra se Aplicar
+
+As regras de categorização terminam com uma última linha, **Quando nenhuma regra se aplicar**, que decide o que acontece com uma transação que nenhuma delas categorizou. Por padrão ela fica sem categoria. Escolha **Pedir para um agente** e um dos seus [agentes](/pt-BR/docs/features/agents) para que ele leia essas transações e escolha uma categoria:
+
+- **Sugerir** (o padrão): a escolha do agente espera em **Esperando você**, ao lado das perguntas de conciliação, com **Aceitar**, **Rejeitar** e **Aceitar todas**. Cada sugestão diz o quanto o agente tem certeza
+- **Aplicar**: o agente define a categoria sozinho. Uma categoria que uma pessoa escolheu nesse meio-tempo prevalece, e você ainda pode trocá-la depois
+
+As transações novas são lidas automaticamente, em até um minuto, e o modelo só é chamado quando há algo para ler. As transações de antes de você escolher o agente ficam como estão até você clicar em **Categorizar as antigas**, que lê até 200 por vez. O agente lê a descrição, o beneficiário, o valor e a data pela conexão do próprio provedor de IA, e só recebe as categorias do seu workspace para escolher. Linhas divididas, pernas de transferência, saldos iniciais e linhas ignoradas nunca são enviadas.
+
+Quando o mesmo beneficiário foi aceito três vezes com a mesma categoria, o Securo oferece **Criar regra**, para que o agente não seja mais necessário nesse caso. Enquanto houver sugestões esperando, uma [notificação](/pt-BR/docs/features/notifications) **Categorias para revisar** mostra quantas são; ela tem seu próprio interruptor nas preferências de notificação.
+
+Essa linha só aparece com os agentes de IA ligados (`AGENTS_ENABLED`), e não custa nada até um agente ser escolhido.
+
 ## Regras de Conciliação, Fila e Histórico
 
 A página de Regras tem mais duas abas, **Esperando você** e **Histórico**, e uma seção **Regras de conciliação** abaixo das regras de categorização. Elas pertencem à [conciliação de pagamentos](/pt-BR/docs/features/reconciliation): as regras que ligam um pagamento que entra à cobrança ou recorrente que ele quita, as perguntas que ela não conseguiu responder sozinha e o registro do que fez.

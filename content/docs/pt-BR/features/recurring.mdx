@@ -86,6 +86,17 @@ As cobranças são agrupadas pelo nome da loja, então um serviço impresso de d
 
 Esses itens são encontrados, não agendados: não geram transações nem entram nos totais do mês. Para acompanhar um como conta, crie uma agenda [a partir de uma das transações dele](#a-partir-de-uma-transação).
 
+## Recorrências Detectadas
+
+Quando uma sincronização bancária ou uma importação de arquivo traz transações novas, o Securo procura contas que se repetem nessas contas bancárias e as acrescenta à lista com o selo **Detectada**. Entram cobranças semanais, mensais, trimestrais, semestrais ou anuais, com valor até cerca de 20% longe do habitual, e que continuam sendo cobradas. Contas de cartão de crédito ficam com [Recorrentes nos seus cartões](#recorrentes-nos-seus-cartões).
+
+- **Nada é gerado**: uma recorrência detectada nunca cria transações provisórias; ela espera a cobrança real, como uma agenda com a geração automática desligada. Edite-a para mudar isso
+- **Sem duplicatas**: um padrão que bate com uma recorrência que você já tem é ignorado
+- **Excluir é definitivo**: uma recorrência detectada que você exclui não é criada de novo
+- **Desfazer uma importação** remove as recorrências detectadas que só essa importação sustentava
+
+A primeira sincronização e toda importação procuram na hora. As sincronizações seguintes procuram no máximo uma vez por dia por workspace, e as contas sincronizadas nesse intervalo entram depois. Quando aparecem itens novos, uma [notificação](/pt-BR/docs/features/notifications) leva à página de Recorrentes filtrada pelo que foi detectado, com os totais do mês contando só esses; **Mostrar todas** traz a lista completa de volta.
+
 ## Histórico de Preços
 
 As cobranças vinculadas também mostram quando uma assinatura fica mais cara. O **histórico de preços** de uma agenda lista cada preço que as cobranças lançadas tiveram, com a data de cada mudança, e avisa quando uma mudança veio **depois de um intervalo** de vários dias sem cobranças. Uma agenda cujo preço mudou há pouco ganha o selo de preço alterado, e a página resume as **alterações recentes de preço (últimos 30 dias)**. O histórico precisa de pelo menos 3 cobranças lançadas vinculadas antes de mostrar algo.
