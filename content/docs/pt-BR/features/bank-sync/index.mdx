@@ -21,7 +21,7 @@ Um plugin de provedor bancário é um plugin com código que traz um banco que o
 ## Como a Sincronização Bancária Funciona
 
 1. Você se cadastra em um dos provedores suportados e obtém as credenciais que ele oferece
-2. Adiciona essas credenciais no arquivo `.env` do Securo e reinicia o backend
+2. Um administrador salva essas credenciais em **Configurações Admin → Conexões bancárias**, sem precisar reiniciar nada, ou as coloca no arquivo `.env` do Securo e reinicia o backend (veja [Credenciais dos provedores no app](#credenciais-dos-provedores-no-app))
 3. Na página **Contas**, clique em **Conectar Banco**
 4. O Securo lista todos os provedores que você configurou — escolha um e siga o fluxo específico do provedor
 5. Depois de autorizar, o Securo importa suas contas e o histórico recente de transações
@@ -30,6 +30,18 @@ Um plugin de provedor bancário é um plugin com código que traz um banco que o
 ![Contas](/screenshots/accounts.png)
 
 Para instruções de configuração de cada provedor, veja os guias [Pluggy](/pt-BR/docs/features/bank-sync/pluggy), [Enable Banking](/pt-BR/docs/features/bank-sync/enable-banking) e [SimpleFIN](/pt-BR/docs/features/bank-sync/simplefin).
+
+## Credenciais dos provedores no app
+
+Administradores podem configurar o Pluggy e o Enable Banking, e ligar o SimpleFIN, em **Configurações Admin → Conexões bancárias**. O Open Exchange Rates fica ao lado, em **Taxas de câmbio**. As mudanças valem para a próxima sincronização ou conexão sem reiniciar nada; uma que já esteja rodando pode terminar com as credenciais anteriores.
+
+- **O valor salvo vale mais que o do ambiente**, campo por campo. Deixe um campo em branco para manter o que ele tem. **Usar valor do ambiente** apaga o valor salvo e volta ao do `.env`, ou desliga o provedor quando não há nenhum.
+- **As credenciais salvas são criptografadas** com uma chave derivada do `SECRET_KEY` e nunca aparecem de novo: a página só diz se cada campo está salvo no app, vem do ambiente ou está faltando. Defina um `SECRET_KEY` único, com pelo menos 32 caracteres, antes de salvar, e não o troque. Se trocar, digite as credenciais salvas de novo.
+- **"Configurado" só quer dizer que os campos obrigatórios estão preenchidos.** O Securo não testa as credenciais com o provedor até alguém conectar ou sincronizar.
+- **SimpleFIN** só tem o interruptor aqui. Cada pessoa continua informando o próprio setup token ao conectar, na página Contas.
+- **Enable Banking** mostra a URL de redirecionamento para cadastrar na sua aplicação. Uma chave privada salva aqui toma o lugar do `ENABLE_BANKING_PRIVATE_KEY_FILE`.
+
+Se uma credencial salva não puder mais ser lida (por exemplo, depois que o `SECRET_KEY` mudou), a página avisa, e o provedor fica desligado até ela ser substituída ou removida. Ele nunca volta sozinho para o valor do ambiente.
 
 ## Comportamento da Sincronização
 
