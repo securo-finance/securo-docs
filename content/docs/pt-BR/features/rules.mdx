@@ -85,7 +85,9 @@ As regras de categorização terminam com uma última linha, **Quando nenhuma re
 
 As transações novas são lidas automaticamente, em até um minuto, e o modelo só é chamado quando há algo para ler. As transações de antes de você escolher o agente ficam como estão até você clicar em **Categorizar as antigas**, que lê até 200 por vez. O agente lê a descrição, o beneficiário, o valor e a data pela conexão do próprio provedor de IA, e só recebe as categorias do seu workspace para escolher. Linhas divididas, pernas de transferência, saldos iniciais e linhas ignoradas nunca são enviadas.
 
-Quando o mesmo beneficiário foi aceito três vezes com a mesma categoria, o Securo oferece **Criar regra**, para que o agente não seja mais necessário nesse caso. Enquanto houver sugestões esperando, uma [notificação](/pt-BR/docs/features/notifications) **Categorias para revisar** mostra quantas são; ela tem seu próprio interruptor nas preferências de notificação.
+Em **Esperando você**, cada sugestão abre num seletor de categoria já com a resposta do agente: mantenha ou escolha outra. Ao salvar uma, o Securo procura as transações sem categoria com a mesma descrição e oferece colocá-las na mesma categoria, com **Aplicar a todas** ou **Só esta**. Cada decisão fica guardada, e o agente lê as suas mais recentes (até 50) a cada pedido, então uma correção o ensina sem precisar de regra.
+
+Quando o mesmo beneficiário ou a mesma descrição foi salvo três vezes com a mesma categoria, aceito ou corrigido, o Securo oferece **Criar regra**; descrições que só mudam em números ou em maiúsculas contam juntas, para que o agente não seja mais necessário nesse caso. Enquanto houver sugestões esperando, uma [notificação](/pt-BR/docs/features/notifications) **Categorias para revisar** mostra quantas são; ela tem seu próprio interruptor nas preferências de notificação.
 
 Essa linha só aparece com os agentes de IA ligados (`AGENTS_ENABLED`), e não custa nada até um agente ser escolhido.
 

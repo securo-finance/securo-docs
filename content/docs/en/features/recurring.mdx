@@ -16,6 +16,8 @@ A recurring transaction is a template that defines:
 - **Category**: one category, or a [split across several](#split-recurring-bills)
 - **Frequency**: How often it repeats (weekly, biweekly, monthly, quarterly, twice a year, or yearly)
 - **Weekend adjustment**: leave the date alone, or move an occurrence that lands on a weekend to the **Friday before** or the **Monday after**, the way a bank or an employer would
+- **Due day rule**: a **Day of the month**, or a **Business day of the month** (the 5th business day, say), optionally counting Saturdays as Brazilian labour law does for salaries
+- **Holidays**: a holiday calendar the business-day count and the weekend adjustment skip, by country and optionally by state or region (BR, BR-SP, US-NY…), for about 250 countries. Brazil also skips the days FEBRABAN closes the clearing system, such as Carnival and Corpus Christi
 - **Next date**: When the next occurrence is due
 - **End date** (optional): When the schedule stops generating occurrences
 - **Status**: Active or paused
@@ -31,7 +33,7 @@ Monthly, quarterly, twice-yearly and yearly schedules preserve your intended day
 3. Enter the description
 4. Set the amount and currency
 5. Choose the account
-6. Select the frequency (weekly, biweekly, monthly, quarterly, twice a year, or yearly) and, if it matters, the weekend adjustment
+6. Select the frequency (weekly, biweekly, monthly, quarterly, twice a year, or yearly) and, if it matters, the weekend adjustment, the due day rule and the holidays
 7. Set the start date (and optionally an end date)
 8. Click **Save**
 
@@ -70,6 +72,14 @@ Click **Generate Pending** to create all overdue recurring transactions at once.
 ## Linking to Real Transactions
 
 Recurring bills connect to the transactions that actually pay them. When a transaction (synced, imported or typed in) matches an upcoming occurrence on the same account with the exact amount, a similar description and a close date, Securo links it to the schedule instead of creating a duplicate, replacing the generated placeholder if one exists. A linked transaction can be unlinked from its edit dialog.
+
+Each schedule can loosen the match for itself under **Matching with bank transactions** in its form:
+
+- **Words on the bank statement**: comma-separated words; a transaction whose description contains one of them counts as this bill even under another name, like a salary that arrives as "Transferência Recebida"
+- **Days it may be late**: up to 15 days of grace after the due date
+- **Amount tolerance (%)**: up to 50%, for a rent that carries the month's utilities. A charge matched on an approximate amount is linked only when it is the single candidate
+
+A charge that already arrived for a schedule without auto-generate is linked by the hourly run, so it isn't projected again next to the real one.
 
 The threshold is a **matching rule** you can read and change: *Same account, exact amount* under **Rules → Matching rules → Recurring**. Widen its date window, lower the description similarity, or add a rule of your own that only suggests instead of linking. See [Payment Matching](/docs/features/reconciliation).
 

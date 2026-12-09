@@ -101,7 +101,9 @@ Every administrative action is recorded: who did it, the account it touched, eac
 
 Scripts and integrations can call the REST API without a session through an **access token**. Each token belongs to **one workspace** and to the member who created it, and carries scopes such as `transactions:read` or `accounts:write` (write includes read). The resources are `accounts`, `connections`, `transactions`, `categories`, `payees`, `rules`, `budgets`, `goals`, `recurring`, `assets` and `invoices`, plus `reports:read`.
 
-Tokens are managed through the API, from a signed-in session, under `/api/access-tokens`:
+Open **Access tokens** from the account menu to create, list and revoke the tokens of the workspace on screen. Name the token, pick when it expires (or **Never**) and tick **Read** or **Write** for each resource under **Permissions**; a viewer can only tick read. The new token is shown once, with **Copy token**. The list shows who created each token, when it was last used and when it expires, with a **Revoke** button.
+
+The same can be done through the API, from a signed-in session, under `/api/access-tokens`:
 
 - `POST` with a `name`, the `scopes` and `expires_in_days` (90 by default, or `null` for a token that never expires) creates one. The secret, starting with `sct_`, is **shown only once**; Securo stores only its hash
 - `GET` lists the tokens with when each was last used. Owners see every token in the workspace, other members only their own

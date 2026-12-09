@@ -16,6 +16,8 @@ Uma transação recorrente é um template que define:
 - **Categoria**: uma categoria, ou uma [divisão entre várias](#recorrentes-divididos-por-categoria)
 - **Frequência**: com que frequência se repete (semanal, quinzenal, mensal, trimestral, semestral ou anual)
 - **Ajuste de fim de semana**: deixar a data como está, ou mover uma ocorrência que cai no fim de semana para a **sexta-feira antes** ou a **segunda-feira depois**, como um banco ou um empregador fariam
+- **Regra do vencimento**: um **Dia do mês** ou um **Dia útil do mês** (o 5º dia útil, por exemplo), contando sábados como dia útil se você quiser, como a CLT faz para o salário
+- **Feriados**: um calendário de feriados que a contagem de dias úteis e o ajuste de fim de semana pulam, por país e, se quiser, por estado ou região (BR, BR-SP, US-NY…), para cerca de 250 países. No Brasil também contam os dias em que a FEBRABAN fecha a compensação, como Carnaval e Corpus Christi
 - **Próxima data**: quando é a próxima ocorrência
 - **Data final** (opcional): quando a agenda para de gerar ocorrências
 - **Status**: ativa ou pausada
@@ -31,7 +33,7 @@ Agendas mensais, trimestrais, semestrais e anuais preservam o dia do mês preten
 3. Informe a descrição
 4. Defina o valor e a moeda
 5. Escolha a conta
-6. Selecione a frequência (semanal, quinzenal, mensal, trimestral, semestral ou anual) e, se fizer diferença, o ajuste de fim de semana
+6. Selecione a frequência (semanal, quinzenal, mensal, trimestral, semestral ou anual) e, se fizer diferença, o ajuste de fim de semana, a regra do vencimento e os feriados
 7. Defina a data inicial (e, se quiser, uma data final)
 8. Clique em **Salvar**
 
@@ -70,6 +72,14 @@ Clique em **Gerar Pendentes** para criar de uma só vez todas as transações re
 ## Vínculo com Transações Reais
 
 As contas recorrentes se conectam às transações que de fato as pagam. Quando uma transação (sincronizada, importada ou digitada) corresponde a uma ocorrência prevista na mesma conta, com o valor exato, descrição parecida e data próxima, o Securo a vincula à agenda em vez de criar uma duplicata, substituindo o lançamento gerado se houver um. Uma transação vinculada pode ser desvinculada pelo diálogo de edição.
+
+Cada agenda pode afrouxar a conciliação só para ela, em **Conciliação com o extrato** no formulário:
+
+- **Palavras no extrato**: palavras separadas por vírgula; uma transação cuja descrição contenha uma delas conta como esta conta mesmo com outro nome, como um salário que chega como "Transferência Recebida"
+- **Dias de atraso tolerados**: até 15 dias de carência depois do vencimento
+- **Tolerância de valor (%)**: até 50%, para um aluguel que vem com as despesas do mês. Uma cobrança conciliada por valor aproximado só é vinculada quando é a única candidata
+
+Uma cobrança que já chegou para uma agenda sem geração automática é vinculada pela rodada de hora em hora, e assim não é projetada de novo ao lado da real.
 
 O limite é uma **regra de conciliação** que você pode ler e mudar: *Mesma conta, valor exato*, em **Regras → Regras de conciliação → Recorrentes**. Alargue a janela de datas, reduza a similaridade da descrição ou adicione uma regra sua que só sugira em vez de ligar. Veja [Conciliação de Pagamentos](/pt-BR/docs/features/reconciliation).
 

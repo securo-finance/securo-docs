@@ -85,7 +85,9 @@ The categorization rules end with one last line, **When no rule matches**, which
 
 New transactions are read automatically, within a minute, and the model is called only when there is something to read. Transactions from before you picked the agent are left alone until you click **Categorize older ones**, which reads up to 200 at a time. The agent reads the description, payee, amount and date through its own AI provider, and only gets your workspace's categories to choose from. Split rows, transfer legs, opening balances and ignored rows are never sent.
 
-When the same payee has been accepted three times with the same category, Securo offers to **Create rule**, so the agent isn't needed for it anymore. While suggestions wait, a **Categories to review** [notification](/docs/features/notifications) shows how many; it has its own switch in the notification preferences.
+In **Waiting for you**, each suggestion opens in a category picker set to the agent's answer: keep it or pick another. Filing one looks for the uncategorized transactions with the same description and offers to file them too, with **Apply to all** or **Only this one**. Every decision is kept, and the agent reads your latest ones (up to 50) with each request, so a correction teaches it without a rule.
+
+When the same payee or description has been filed three times with the same category, accepted or corrected, Securo offers to **Create rule**; descriptions that differ only by digits or case count together, so the agent isn't needed for it anymore. While suggestions wait, a **Categories to review** [notification](/docs/features/notifications) shows how many; it has its own switch in the notification preferences.
 
 This line only appears when the AI agents are on (`AGENTS_ENABLED`), and costs nothing until an agent is picked.
 
