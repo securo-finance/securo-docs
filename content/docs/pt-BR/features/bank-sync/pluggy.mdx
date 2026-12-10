@@ -63,6 +63,32 @@ Reinicie o backend depois de atualizar o ambiente. O Securo detecta os provedore
 
 Você não precisa copiar IDs. O widget cuida do fluxo de autenticação, e o Securo guarda a conexão internamente. Depois de conectar, suas contas bancárias aparecem junto com as contas manuais na página de Contas. Se o banco que você procura não aparecer no pop-up, é porque ele ainda não foi conectado no MeuPluggy — volte ao passo 2.
 
+## Pix e transferências
+
+A Pluggy classifica todo Pix como transferência, seja a pizza que você pagou ou o dinheiro que mandou para a sua própria conta em outro banco. O Securo olha quem está do outro lado, pelo CPF/CNPJ ou pelo nome, e compara com o titular da conta:
+
+- **O próprio titular**: continua sendo uma transferência entre as suas contas, fora das receitas e despesas
+- **Outra pessoa ou empresa**: conta como receita ou despesa, e as suas [regras](/pt-BR/docs/features/rules) categorizam
+- **Ninguém para comparar** (um pagamento de boleto, uma aplicação em investimentos): a categoria do banco é mantida
+
+Uma compra no cartão de débito que o banco classifica como transferência conta como despesa, e também é categorizada pelas suas regras.
+
+## Um cliente Pluggy por workspace
+
+Por padrão, todos os workspaces conectam os bancos na conta Pluggy da instância. Quando as pessoas dividem uma instância do Securo, mas não uma conta Pluggy, como numa família, um administrador pode dar a um workspace a própria conta:
+
+1. Vá em **Configurações Admin → Conexões bancárias** e clique em **Gerenciar** na Pluggy
+2. Abra a aba **Workspaces** e encontre o workspace
+3. Clique em **Definir cliente** e informe o Client ID e o Client Secret dessa conta Pluggy
+
+Workspaces sem cliente próprio continuam usando as credenciais da instância. Os valores salvos são criptografados e nunca aparecem de novo. Se o cliente de um workspace não puder mais ser lido, a Pluggy fica indisponível ali até você substituir ou remover esse cliente; ela nunca passa sozinha para a conta da instância.
+
+<Callout type="warn">
+Defina o cliente antes de alguém conectar um banco nesse workspace. Uma conexão da Pluggy só existe no cliente que a criou, então o Securo recusa uma mudança que levaria conexões existentes para outro cliente: exclua essas conexões primeiro. O mesmo vale para trocar o Client ID da instância enquanto workspaces que o usam têm conexões. Trocar o segredo do mesmo cliente é sempre permitido.
+</Callout>
+
+O [webhook](#webhook-opcional) só funciona para o cliente da instância. As conexões no cliente próprio de um workspace sincronizam pelo agendamento.
+
 ## Webhook (opcional)
 
 Sem webhook, o Securo sincroniza as conexões da Pluggy no agendamento de hora em hora. Com uma conta licenciada da Pluggy, ela pode avisar o Securo quando algo mudou, e a conexão sincroniza na hora. Para isso, sua instância precisa estar acessível pela internet via HTTPS.

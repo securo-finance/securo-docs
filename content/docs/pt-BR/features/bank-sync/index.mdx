@@ -16,7 +16,7 @@ O sistema de provedores do Securo foi pensado para suportar várias integraçõe
 | [SimpleFIN](/pt-BR/docs/features/bank-sync/simplefin) | Bancos dos EUA e internacionais via SimpleFIN Bridge | Disponível |
 | [Plugins de provedor bancário](/pt-BR/docs/features/plugins) | O banco que o plugin conecta | Disponível desde a v0.20.0 |
 
-Um plugin de provedor bancário é um plugin com código que traz um banco que o Securo não tem de fábrica. Depois que o dono do workspace ou um gerente o instala, ele aparece em **Conectar Banco** ao lado dos provedores nativos, e as conexões dele ficam listadas em Conexões Bancárias com o selo do plugin. Remover uma dessas conexões funciona como em qualquer outro banco. Remover o próprio plugin mantém as contas dele como contas manuais. Plugins com código precisam do plugin runner, que o Helm chart ainda não traz; para escrever um, veja o [guia de plugins de provedor bancário](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md).
+Um plugin de provedor bancário é um plugin com código que traz um banco que o Securo não tem de fábrica. Depois que o dono do workspace ou um gerente o instala, ele aparece em **Conectar Banco** ao lado dos provedores nativos, e as conexões dele ficam listadas em Conexões Bancárias com o selo do plugin. Remover uma dessas conexões, ou o próprio plugin, mantém as contas como contas manuais (veja [Desconectando um Banco](#desconectando-um-banco)). Plugins com código precisam do plugin runner, que o Helm chart ainda não traz; para escrever um, veja o [guia de plugins de provedor bancário](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md).
 
 ## Como a Sincronização Bancária Funciona
 
@@ -42,6 +42,8 @@ Administradores podem configurar o Pluggy e o Enable Banking, e ligar o SimpleFI
 - **Enable Banking** mostra a URL de redirecionamento para cadastrar na sua aplicação. Uma chave privada salva aqui toma o lugar do `ENABLE_BANKING_PRIVATE_KEY_FILE`.
 
 Se uma credencial salva não puder mais ser lida (por exemplo, depois que o `SECRET_KEY` mudou), a página avisa, e o provedor fica desligado até ela ser substituída ou removida. Ele nunca volta sozinho para o valor do ambiente.
+
+Um workspace também pode ter a própria conta Pluggy em vez da conta da instância; veja [Um cliente Pluggy por workspace](/pt-BR/docs/features/bank-sync/pluggy#um-cliente-pluggy-por-workspace).
 
 ## Comportamento da Sincronização
 
@@ -90,6 +92,8 @@ Quando ativado (padrão), as transações pendentes são importadas junto com as
 Desconectar mantém as contas da conexão e o histórico delas: as contas param de sincronizar e o resto do Securo continua mostrando-as. Para apagá-las também, marque **Também apagar contas e transações** na caixa de diálogo; a opção vem desmarcada.
 
 Uma conexão desconectada continua na lista com o status, um botão para reconectar e **Remover conexão**. Ao reconectar, o Securo casa as contas pelos ids do próprio provedor, então nada que já foi importado entra duas vezes. Uma conexão desconectada nunca é sincronizada.
+
+Com um banco que vem de um [plugin](/pt-BR/docs/features/plugins#plugins-de-provedor-bancário) é diferente: a conexão é removida na hora, então não há o que reconectar. As contas e transações continuam como contas manuais e os ativos são arquivados, a não ser que você marque **Também apagar contas e transações**. Conectar de novo cria contas novas.
 
 ## Solução de Problemas
 

@@ -16,7 +16,7 @@ Securo's provider system is designed to support multiple bank sync integrations.
 | [SimpleFIN](/docs/features/bank-sync/simplefin) | US and international banks via the SimpleFIN Bridge | Available |
 | [Bank provider plugins](/docs/features/plugins) | Whatever bank the plugin connects to | Available since v0.20.0 |
 
-A bank provider plugin is a plugin with code that brings a bank Securo doesn't ship. Once the workspace owner or a manager installs it, it shows up in **Connect Bank** next to the built-in providers, and its connections are listed under Bank Connections with the plugin's badge. Removing such a connection works like any other bank. Removing the plugin itself keeps its accounts as manual ones. Plugins with code need the plugin runner, which the Helm chart doesn't ship yet; to write one, see the [bank provider plugin guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md).
+A bank provider plugin is a plugin with code that brings a bank Securo doesn't ship. Once the workspace owner or a manager installs it, it shows up in **Connect Bank** next to the built-in providers, and its connections are listed under Bank Connections with the plugin's badge. Removing such a connection, or the plugin itself, keeps its accounts as manual ones (see [Disconnecting a Bank](#disconnecting-a-bank)). Plugins with code need the plugin runner, which the Helm chart doesn't ship yet; to write one, see the [bank provider plugin guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md).
 
 ## How Bank Sync Works
 
@@ -42,6 +42,8 @@ Administrators can set up Pluggy and Enable Banking, and turn SimpleFIN on, unde
 - **Enable Banking** shows the redirect URL to add to your application. A private key saved here takes the place of `ENABLE_BANKING_PRIVATE_KEY_FILE`.
 
 If a saved credential can no longer be read (for example after `SECRET_KEY` changed), the page marks it, and the provider stays off until it is replaced or removed. It never falls back to the environment value on its own.
+
+A workspace can also have its own Pluggy account instead of the instance's; see [A Pluggy client per workspace](/docs/features/bank-sync/pluggy#a-pluggy-client-per-workspace).
 
 ## Sync Behavior
 
@@ -90,6 +92,8 @@ When enabled (default), pending transactions are imported alongside posted ones.
 Disconnecting keeps the connection's accounts and their history: the accounts stop syncing and the rest of Securo keeps showing them. To erase them too, check **Also delete accounts and transactions** in the dialog; it is unchecked by default.
 
 A disconnected connection stays in the list with its status, a button to reconnect and **Remove connection**. Reconnecting matches the accounts by the provider's own ids, so nothing already imported comes in twice. A disconnected connection is never synced.
+
+A bank that comes from a [plugin](/docs/features/plugins#bank-provider-plugins) is different: its connection is removed right away, so there is nothing to reconnect. Its accounts and transactions stay as manual accounts and its assets are archived, unless you check **Also delete accounts and transactions**. Connecting it again adds new accounts.
 
 ## Troubleshooting
 
