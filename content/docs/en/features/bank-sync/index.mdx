@@ -87,6 +87,18 @@ Controls how the payee name is extracted from bank data:
 
 When enabled (default), pending transactions are imported alongside posted ones. Disable this if you prefer to only import finalized transactions.
 
+## Joint Accounts
+
+When two members of a workspace connect their own banks and both feeds include the same joint account, Securo keeps **one account** instead of two. The second connection becomes a **secondary feed** of the account the first one created, and the account shows a **Joint account** badge (**Joint · secondary feed** on the copy coming from the other connection). Transactions arrive once.
+
+Securo links them on its own when the same provider identifies the account the same way on both connections (same institution, currency and account type). When it only finds a likely match, such as the same masked number and a similar name, the account list shows **Possible joint account match**: pick **Link as joint account** or **Keep separate**.
+
+If the primary connection expires, is disconnected or is removed, a secondary feed takes over and catches up on the history it missed, so the joint account keeps syncing.
+
+<Callout type="info">
+Duplicates created before this feature are not merged. To clean one up, keep the copy with the better history, close or remove the other copy (or disconnect that connection), and reconnect: the connection then attaches to the account you kept.
+</Callout>
+
 ## Disconnecting a Bank
 
 Disconnecting keeps the connection's accounts and their history: the accounts stop syncing and the rest of Securo keeps showing them. To erase them too, check **Also delete accounts and transactions** in the dialog; it is unchecked by default.

@@ -87,6 +87,18 @@ Controla como o nome do beneficiário é extraído dos dados do banco:
 
 Quando ativado (padrão), as transações pendentes são importadas junto com as lançadas. Desative se preferir importar apenas transações finalizadas.
 
+## Contas Conjuntas
+
+Quando dois membros de um workspace conectam os próprios bancos e as duas conexões trazem a mesma conta conjunta, o Securo mantém **uma conta só** em vez de duas. A segunda conexão vira um **feed secundário** da conta criada pela primeira, e a conta mostra o selo **Conta conjunta** (**Conjunta · feed secundário** na cópia que vem da outra conexão). As transações chegam uma vez.
+
+O Securo vincula as duas sozinho quando o mesmo provedor identifica a conta do mesmo jeito nas duas conexões (mesma instituição, moeda e tipo de conta). Quando só encontra uma correspondência provável, como o mesmo número mascarado e um nome parecido, a lista de contas mostra **Possível conta conjunta encontrada**: escolha **Vincular como conjunta** ou **Manter separada**.
+
+Se a conexão principal expirar, for desconectada ou removida, um feed secundário assume e busca o histórico que perdeu, e a conta conjunta continua sincronizando.
+
+<Callout type="info">
+Duplicatas criadas antes disso não são juntadas. Para limpar uma, fique com a cópia de histórico melhor, feche ou remova a outra (ou desconecte aquela conexão) e reconecte: a conexão passa a se ligar à conta que ficou.
+</Callout>
+
 ## Desconectando um Banco
 
 Desconectar mantém as contas da conexão e o histórico delas: as contas param de sincronizar e o resto do Securo continua mostrando-as. Para apagá-las também, marque **Também apagar contas e transações** na caixa de diálogo; a opção vem desmarcada.
