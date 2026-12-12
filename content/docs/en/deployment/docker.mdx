@@ -388,6 +388,16 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **A new account starts with a short conversation** instead of the language dialog and the sidebar tour (see [First Launch](/docs/getting-started/first-launch)). Accounts that already exist are not affected
 - **The Compose files and the Helm chart pass the Pluggy webhook settings** to the containers. If you keep your own compose file and want the [webhook](/docs/features/bank-sync/pluggy#webhook-optional), add `PLUGGY_WEBHOOK_SECRET`, `PLUGGY_WEBHOOK_SECRET_PREVIOUS` and `PLUGGY_WEBHOOK_ROTATING` to the backend's environment
 
+### Updating to v0.26.0
+
+- **The update runs migrations 159 to 168.** Migration 168 links each connected account to its bank connection, the ground for [joint accounts](/docs/features/bank-sync#joint-accounts). If an older version left two accounts with the same bank id on one connection, it keeps one, preferring an open account and then the one with more transactions, and sets the other aside with all its transactions instead of stopping the upgrade
+- **Installed rule packs follow their updates** at startup and every hour: rules you never edited change with the pack, and your edits and deletions stay (see [Rule Packs](/docs/features/rules#rule-packs)). With Pluggy, a Pix to someone else or a card purchase is no longer filed as a transfer
+- **Recurring items are created from your transactions** after each sync or import (see [Detected Recurring Items](/docs/features/recurring#detected-recurring-items)). They never create transactions on their own
+- **Pluggy card entries follow their sign.** Rows imported the old way are corrected on the next sync; a type you set by hand stays
+- **Card bill payments are read from the next sync on,** so a bill shows as paid once its connection syncs again; payments from before the update are not filled in (see [Accounts](/docs/features/accounts))
+- **The bundled nginx accepts request bodies up to 30 MB** (15 MB before), and `NGINX_CLIENT_MAX_BODY_SIZE` on the frontend service changes it (see [Proxies and Rate Limiting](#proxies-and-rate-limiting))
+- **Helm:** the backend, worker, beat and MCP server are recreated instead of rolled while they mount a `ReadWriteOnce` volume, so Securo is down until the migration finishes (see [Database Migrations](/docs/deployment/kubernetes-prod#7-database-migrations))
+
 ## Monitoring
 
 Check logs for any issues:
