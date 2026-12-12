@@ -150,6 +150,8 @@ persistence:
 Armazenamento `ReadWriteOnce` (RWO) só funciona se todos os pods que montam o volume forem agendados no mesmo nó.
 </Callout>
 
+Enquanto algum volume que o pod monta for `ReadWriteOnce`, os Deployments do backend, do worker, do beat e do servidor MCP usam a estratégia `Recreate`: numa atualização, o pod antigo para antes de o novo pedir o volume, em vez de ficar preso até o `helm upgrade --wait` estourar o tempo. O custo é ficar fora do ar durante a atualização (veja [Migrações do Banco](#7-migrações-do-banco)). Com todos os volumes `ReadWriteMany`, ou sem persistência, eles fazem atualização gradual. Com `existingClaim`, defina `persistence.attachments.accessMode` com o modo do seu volume para a escolha bater. Para escolher você mesmo, defina `backend.strategy`, `celeryWorker.strategy`, `celeryBeat.strategy` ou `mcpServer.strategy`; o valor é usado como está.
+
 ### Backups Gerenciados
 
 Os [backups gerenciados](/pt-BR/docs/deployment/docker#backups-gerenciados-no-app) do app precisam de um volume próprio, que vem desligado. Ligue com `persistence.backups.enabled: true` (5Gi, `ReadWriteOnce` a menos que você mude `accessMode` e `storageClass`); os pods do Backend, do Celery Worker e do Celery Beat passam a montá-lo em `/app/data/backups`, com a mesma regra de RWX acima. Sem ele, os backups executados no servidor ficam no armazenamento local do pod e se perdem quando o pod é substituído, e os backups agendados ficam desligados porque a API e o worker não dividem um sistema de arquivos. Baixar um backup direto da página funciona dos dois jeitos.
@@ -299,6 +301,15 @@ helm install securo oci://ghcr.io/securo-finance/charts/securo \
   --set global.existingSecret=securo-secrets
 ```
 
+Para colocar annotations no HTTPRoute (por exemplo, para um dashboard como o Homepage descobrir o app), use `httpRoute.annotations`, do mesmo jeito que `ingress.annotations`:
+
+```yaml
+httpRoute:
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Securo
+```
+
 ---
 
 ## 6. Horizontal Pod Autoscaling (HPA)
@@ -335,9 +346,9 @@ helm install securo oci://ghcr.io/securo-finance/charts/securo \
 Cada instalação e atualização cria um Job de migração que roda o `alembic upgrade head` com a imagem e a configuração novas da release. Os pods do backend, do Celery worker, do Celery beat e do servidor MCP começam com um init container `wait-for-schema`, que consulta o banco a cada 5 segundos e só deixa o pod subir quando ele está no head de migração da imagem do pod.
 
 - **Primeira instalação**: o Job tenta de novo até o banco aceitar conexões, então o PostgreSQL embutido pode subir junto. Os outros pods ficam em `Init` até o Job terminar
-- **Atualização**: os pods novos ficam em `Init` até o banco chegar ao head da imagem nova, e os Deployments mantêm os pods antigos atendendo até lá. Uma migração que reescreve uma tabela grande segura os pods ali pelo tempo que levar, então dê ao `helm upgrade --wait` um `--timeout` acima disso
+- **Atualização**: os pods novos ficam em `Init` até o banco chegar ao head da imagem nova. Um Deployment com atualização gradual mantém os pods antigos atendendo até lá; um em `Recreate`, o padrão enquanto algum volume que ele monta for `ReadWriteOnce`, para os antigos antes, e o Securo fica fora do ar até a migração terminar. Uma migração que reescreve uma tabela grande segura os pods ali pelo tempo que levar, então dê ao `helm upgrade --wait` um `--timeout` acima disso
 - **Acompanhando**: cada atualização ganha um Job novo, com nome derivado do template do pod e da revisão da release, e o Helm apaga o anterior. Leia a saída com `kubectl logs job/<nome>`
-- **Quando falha**: os pods novos ficam em `Init` e os antigos continuam atendendo. Corrija a causa e rode `helm upgrade` de novo
+- **Quando falha**: os pods novos ficam em `Init`. Na atualização gradual os antigos continuam atendendo; em `Recreate` eles já pararam, e o Securo fica fora do ar até você corrigir. Corrija a causa e rode `helm upgrade` de novo
 - **Voltando de versão**: uma imagem mais antiga não faz downgrade do banco, então os pods dela ficam em `Init`. Restaure o backup feito antes da atualização, ou fique na versão nova
 
 Antes dessa mudança o Job era um hook de `post-install` e `post-upgrade`, que o Helm só roda depois que os pods novos ficam prontos: toda atualização com mudança de schema servia o código novo contra o schema antigo até o Job terminar.

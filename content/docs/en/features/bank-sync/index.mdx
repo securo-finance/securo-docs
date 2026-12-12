@@ -16,12 +16,12 @@ Securo's provider system is designed to support multiple bank sync integrations.
 | [SimpleFIN](/docs/features/bank-sync/simplefin) | US and international banks via the SimpleFIN Bridge | Available |
 | [Bank provider plugins](/docs/features/plugins) | Whatever bank the plugin connects to | Available since v0.20.0 |
 
-A bank provider plugin is a plugin with code that brings a bank Securo doesn't ship. Once the workspace owner or a manager installs it, it shows up in **Connect Bank** next to the built-in providers, and its connections are listed under Bank Connections with the plugin's badge. Removing such a connection works like any other bank. Removing the plugin itself keeps its accounts as manual ones. Plugins with code need the plugin runner, which the Helm chart doesn't ship yet; to write one, see the [bank provider plugin guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md).
+A bank provider plugin is a plugin with code that brings a bank Securo doesn't ship. Once the workspace owner or a manager installs it, it shows up in **Connect Bank** next to the built-in providers, and its connections are listed under Bank Connections with the plugin's badge. Removing such a connection, or the plugin itself, keeps its accounts as manual ones (see [Disconnecting a Bank](#disconnecting-a-bank)). Plugins with code need the plugin runner, which the Helm chart doesn't ship yet; to write one, see the [bank provider plugin guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md).
 
 ## How Bank Sync Works
 
 1. You sign up at one of the supported providers and get the credentials they expose
-2. You add those credentials to your Securo `.env` file and restart the backend
+2. An administrator saves those credentials under **Admin Settings → Bank connections**, which needs no restart, or puts them in the Securo `.env` file and restarts the backend (see [Provider credentials in the app](#provider-credentials-in-the-app))
 3. On the **Accounts** page, click **Connect Bank**
 4. Securo lists every provider you have configured — pick one and follow the provider-specific flow
 5. After authorizing, Securo imports your accounts and recent transaction history
@@ -30,6 +30,20 @@ A bank provider plugin is a plugin with code that brings a bank Securo doesn't s
 ![Accounts](/screenshots/accounts.png)
 
 For per-provider setup instructions, see the [Pluggy](/docs/features/bank-sync/pluggy), [Enable Banking](/docs/features/bank-sync/enable-banking) and [SimpleFIN](/docs/features/bank-sync/simplefin) guides.
+
+## Provider credentials in the app
+
+Administrators can set up Pluggy and Enable Banking, and turn SimpleFIN on, under **Admin Settings → Bank connections**. Open Exchange Rates sits next to them, under **Exchange rates**. Changes apply to the next sync or connection without restarting anything; one already running may finish with the earlier credentials.
+
+- **A saved value wins over the environment**, field by field. Leave a field blank to keep what it has now. **Use environment value** removes the saved one and goes back to the `.env` value, or turns the provider off when there is none.
+- **Saved credentials are encrypted** with a key derived from `SECRET_KEY`, and never shown again: the page only says whether each field is saved in the app, comes from the environment or is missing. Set a unique `SECRET_KEY` of at least 32 characters before saving, and keep it stable. After changing it, enter the saved credentials again.
+- **"Configured" only means the required fields are filled in.** Securo doesn't test them with the provider until someone connects or syncs.
+- **SimpleFIN** only has the switch here. Each person still adds their own setup token when connecting on the Accounts page.
+- **Enable Banking** shows the redirect URL to add to your application. A private key saved here takes the place of `ENABLE_BANKING_PRIVATE_KEY_FILE`.
+
+If a saved credential can no longer be read (for example after `SECRET_KEY` changed), the page marks it, and the provider stays off until it is replaced or removed. It never falls back to the environment value on its own.
+
+A workspace can also have its own Pluggy account instead of the instance's; see [A Pluggy client per workspace](/docs/features/bank-sync/pluggy#a-pluggy-client-per-workspace).
 
 ## Sync Behavior
 
@@ -73,11 +87,25 @@ Controls how the payee name is extracted from bank data:
 
 When enabled (default), pending transactions are imported alongside posted ones. Disable this if you prefer to only import finalized transactions.
 
+## Joint Accounts
+
+When two members of a workspace connect their own banks and both feeds include the same joint account, Securo keeps **one account** instead of two. The second connection becomes a **secondary feed** of the account the first one created, and the account shows a **Joint account** badge (**Joint · secondary feed** on the copy coming from the other connection). Transactions arrive once.
+
+Securo links them on its own when the same provider identifies the account the same way on both connections (same institution, currency and account type). When it only finds a likely match, such as the same masked number and a similar name, the account list shows **Possible joint account match**: pick **Link as joint account** or **Keep separate**.
+
+If the primary connection expires, is disconnected or is removed, a secondary feed takes over and catches up on the history it missed, so the joint account keeps syncing.
+
+<Callout type="info">
+Duplicates created before this feature are not merged. To clean one up, keep the copy with the better history, close or remove the other copy (or disconnect that connection), and reconnect: the connection then attaches to the account you kept.
+</Callout>
+
 ## Disconnecting a Bank
 
 Disconnecting keeps the connection's accounts and their history: the accounts stop syncing and the rest of Securo keeps showing them. To erase them too, check **Also delete accounts and transactions** in the dialog; it is unchecked by default.
 
 A disconnected connection stays in the list with its status, a button to reconnect and **Remove connection**. Reconnecting matches the accounts by the provider's own ids, so nothing already imported comes in twice. A disconnected connection is never synced.
+
+A bank that comes from a [plugin](/docs/features/plugins#bank-provider-plugins) is different: its connection is removed right away, so there is nothing to reconnect. Its accounts and transactions stay as manual accounts and its assets are archived, unless you check **Also delete accounts and transactions**. Connecting it again adds new accounts.
 
 ## Troubleshooting
 

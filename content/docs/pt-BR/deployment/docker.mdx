@@ -134,6 +134,8 @@ O cabeçalho só é lido depois de um proxy cujo endereço esteja em `TRUSTED_PR
 
 O nginx embutido resolve o backend pelo DNS da plataforma na inicialização, o que funciona igual em Docker, Podman e Kubernetes. Se a sua plataforma precisar de um resolvedor específico, defina `NGINX_RESOLVER` no serviço do frontend.
 
+O nginx embutido também limita o tamanho do corpo de uma requisição a `30m`, o bastante para o maior upload que o backend aceita por padrão (25 MB para um arquivo da base de conhecimento dos agentes, 10 MB para anexos e documentos) mais a sobra do formulário. Se você aumentar `AGENTS_KNOWLEDGE_MAX_FILE_SIZE_MB`, `STORAGE_MAX_FILE_SIZE_MB` ou `DOCUMENT_AI_MAX_FILE_SIZE_MB`, aumente também `NGINX_CLIENT_MAX_BODY_SIZE` no serviço do frontend para cima disso, ou o nginx recusa os maiores uploads com um 413. Uma sincronização bancária manual, que na primeira vez depois de reconectar busca todo o histórico, tem até 5 minutos para passar por ele; depois disso, o app avisa que a sincronização ainda pode terminar em segundo plano.
+
 Se quem roda na frente é o **Traefik**, o serviço do frontend aceita os labels dele como opt-in: defina `TRAEFIK_ENABLE=true` e `TRAEFIK_NETWORK=<a rede em que o Traefik escuta>` (opcionalmente `TRAEFIK_RESOURCE_NAME`, único por implantação). Desligado por padrão, então configurações existentes ficam intactas.
 
 ### Outros ajustes
@@ -385,6 +387,16 @@ A v0.22.0 reforça o `docker-compose.prod.yml`. Confira o seu `.env` **antes** d
 - **O `docker-compose.prod.yml` lê `WEB_CONCURRENCY`** (padrão `1`) para rodar mais processos da API. Cada um mantém o próprio pool de conexões, então mantenha `WEB_CONCURRENCY` × (`DB_POOL_SIZE` + `DB_MAX_OVERFLOW`) abaixo do `max_connections` do banco (veja [Outros ajustes](#outros-ajustes))
 - **Uma conta nova começa com uma conversa curta** no lugar da escolha de idioma e do tour pela barra lateral (veja [Primeira Inicialização](/pt-BR/docs/getting-started/first-launch)). Contas que já existem não mudam
 - **Os arquivos do Compose e o chart do Helm repassam as configurações do webhook da Pluggy** para os containers. Se você mantém um compose próprio e quer o [webhook](/pt-BR/docs/features/bank-sync/pluggy#webhook-opcional), adicione `PLUGGY_WEBHOOK_SECRET`, `PLUGGY_WEBHOOK_SECRET_PREVIOUS` e `PLUGGY_WEBHOOK_ROTATING` ao ambiente do backend
+
+### Atualizando para a v0.26.0
+
+- **A atualização roda as migrations 159 a 168.** A 168 liga cada conta conectada à sua conexão bancária, a base das [contas conjuntas](/pt-BR/docs/features/bank-sync#contas-conjuntas). Se uma versão antiga deixou duas contas com o mesmo id do banco numa conexão, ela fica com uma, preferindo a conta aberta e depois a que tem mais transações, e deixa a outra de lado com todas as transações, em vez de parar a atualização
+- **Os pacotes de regras instalados acompanham as atualizações** na inicialização e a cada hora: regras que você nunca editou mudam com o pacote, e suas edições e exclusões ficam (veja [Pacotes de Regras](/pt-BR/docs/features/rules#pacotes-de-regras)). Com a Pluggy, um Pix para outra pessoa ou uma compra no cartão não é mais classificado como transferência
+- **Recorrências são criadas a partir das suas transações** depois de cada sincronização ou importação (veja [Recorrências Detectadas](/pt-BR/docs/features/recurring#recorrências-detectadas)). Elas nunca criam transações sozinhas
+- **Os lançamentos de cartão da Pluggy seguem o sinal.** Linhas importadas do jeito antigo são corrigidas na próxima sincronização; um tipo que você definiu à mão fica
+- **Os pagamentos de fatura são lidos a partir da próxima sincronização,** então a fatura aparece como paga quando a conexão sincroniza de novo; pagamentos de antes da atualização não são preenchidos (veja [Contas](/pt-BR/docs/features/accounts))
+- **O nginx incluído aceita requisições de até 30 MB** (antes eram 15 MB), e `NGINX_CLIENT_MAX_BODY_SIZE` no serviço do frontend muda esse limite (veja [Proxies e Limite de Requisições](#proxies-e-limite-de-requisições))
+- **Helm:** o backend, o worker, o beat e o servidor MCP são recriados em vez de atualizados aos poucos enquanto montam um volume `ReadWriteOnce`, então o Securo fica fora do ar até a migração terminar (veja [Migrações do Banco](/pt-BR/docs/deployment/kubernetes-prod#7-migrações-do-banco))
 
 ## Monitoramento
 

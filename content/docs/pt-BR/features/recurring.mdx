@@ -16,6 +16,8 @@ Uma transação recorrente é um template que define:
 - **Categoria**: uma categoria, ou uma [divisão entre várias](#recorrentes-divididos-por-categoria)
 - **Frequência**: com que frequência se repete (semanal, quinzenal, mensal, trimestral, semestral ou anual)
 - **Ajuste de fim de semana**: deixar a data como está, ou mover uma ocorrência que cai no fim de semana para a **sexta-feira antes** ou a **segunda-feira depois**, como um banco ou um empregador fariam
+- **Regra do vencimento**: um **Dia do mês** ou um **Dia útil do mês** (o 5º dia útil, por exemplo), contando sábados como dia útil se você quiser, como a CLT faz para o salário
+- **Feriados**: um calendário de feriados que a contagem de dias úteis e o ajuste de fim de semana pulam, por país e, se quiser, por estado ou região (BR, BR-SP, US-NY…), para cerca de 250 países. No Brasil também contam os dias em que a FEBRABAN fecha a compensação, como Carnaval e Corpus Christi
 - **Próxima data**: quando é a próxima ocorrência
 - **Data final** (opcional): quando a agenda para de gerar ocorrências
 - **Status**: ativa ou pausada
@@ -31,7 +33,7 @@ Agendas mensais, trimestrais, semestrais e anuais preservam o dia do mês preten
 3. Informe a descrição
 4. Defina o valor e a moeda
 5. Escolha a conta
-6. Selecione a frequência (semanal, quinzenal, mensal, trimestral, semestral ou anual) e, se fizer diferença, o ajuste de fim de semana
+6. Selecione a frequência (semanal, quinzenal, mensal, trimestral, semestral ou anual) e, se fizer diferença, o ajuste de fim de semana, a regra do vencimento e os feriados
 7. Defina a data inicial (e, se quiser, uma data final)
 8. Clique em **Salvar**
 
@@ -52,7 +54,9 @@ A página de transações recorrentes mostra uma tabela com todas as suas agenda
 | Frequência | Com que frequência se repete                        |
 | Próxima Data | Quando a próxima transação será gerada           |
 | Status     | Ativa ou pausada                                   |
-| Ações      | Editar ou excluir a agenda                         |
+| Ações      | Editar, duplicar ou excluir a agenda               |
+
+**Duplicar** abre o formulário preenchido com tudo daquela agenda, inclusive o vencimento, os feriados e as configurações de vínculo, com a data inicial em hoje e sem data final. Mude o que for diferente e salve: isso cria uma agenda nova e não mexe na original. A cópia de uma agenda pausada começa pausada.
 
 ## Recorrentes Divididos por Categoria
 
@@ -71,9 +75,39 @@ Clique em **Gerar Pendentes** para criar de uma só vez todas as transações re
 
 As contas recorrentes se conectam às transações que de fato as pagam. Quando uma transação (sincronizada, importada ou digitada) corresponde a uma ocorrência prevista na mesma conta, com o valor exato, descrição parecida e data próxima, o Securo a vincula à agenda em vez de criar uma duplicata, substituindo o lançamento gerado se houver um. Uma transação vinculada pode ser desvinculada pelo diálogo de edição.
 
+Cada agenda pode afrouxar a conciliação só para ela, em **Conciliação com o extrato** no formulário:
+
+- **Palavras no extrato**: palavras separadas por vírgula; uma transação cuja descrição contenha uma delas conta como esta conta mesmo com outro nome, como um salário que chega como "Transferência Recebida"
+- **Dias de atraso tolerados**: até 15 dias de carência depois do vencimento
+- **Tolerância de valor (%)**: até 50%, para um aluguel que vem com as despesas do mês. Uma cobrança conciliada por valor aproximado só é vinculada quando é a única candidata
+
+Uma cobrança que já chegou para uma agenda sem geração automática é vinculada pela rodada de hora em hora, e assim não é projetada de novo ao lado da real.
+
 O limite é uma **regra de conciliação** que você pode ler e mudar: *Mesma conta, valor exato*, em **Regras → Regras de conciliação → Recorrentes**. Alargue a janela de datas, reduza a similaridade da descrição ou adicione uma regra sua que só sugira em vez de ligar. Veja [Conciliação de Pagamentos](/pt-BR/docs/features/reconciliation).
 
 O **selo de recorrente** na lista de transações aparece apenas em transações realmente vinculadas a uma agenda, então duas compras que por acaso compartilham a descrição nunca são ambas marcadas como recorrentes.
+
+## Recorrentes nos Seus Cartões
+
+Abaixo das agendas, **Recorrentes nos seus cartões** lista o que se repete nas compras de cartão de crédito dos últimos 12 meses, sem você configurar nada. Parcelas e Pix ficam de fora, e a seção diz quantas parcelas deixou de lado.
+
+- **Assinaturas**: um serviço cobrado cerca de uma vez por mês com valor estável, com o custo mensal, o número de cobranças e se está **Ativa** ou **Parou**. Uma conta que varia muito aparece pela média (**média de .../mês**) e pela última cobrança. O cabeçalho do cartão soma as ativas por mês
+- **Hábitos**: gastos frequentes no mesmo lugar com valores variados, como delivery ou uma loja de sempre, somados nos 12 meses. Uma marca vira hábito quando aparece em pelo menos 6 meses, ou mais de 3 vezes num mês
+
+As cobranças são agrupadas pelo nome da loja, então um serviço impresso de dois jeitos é um item só, e dois planos do mesmo serviço são dois. **Só ativas** esconde o que parou. **Ocultar desta lista** tira um item neste navegador, para este workspace; **Mostrar ocultos** traz de volta. Uma cobrança numa moeda sem cotação fica de fora, e a seção diz quais moedas.
+
+Esses itens são encontrados, não agendados: não geram transações nem entram nos totais do mês. Para acompanhar um como conta, crie uma agenda [a partir de uma das transações dele](#a-partir-de-uma-transação).
+
+## Recorrências Detectadas
+
+Quando uma sincronização bancária ou uma importação de arquivo traz transações novas, o Securo procura contas que se repetem nessas contas bancárias e as acrescenta à lista com o selo **Detectada**. Entram cobranças semanais, mensais, trimestrais, semestrais ou anuais, com valor até cerca de 20% longe do habitual, e que continuam sendo cobradas. Contas de cartão de crédito ficam com [Recorrentes nos seus cartões](#recorrentes-nos-seus-cartões).
+
+- **Nada é gerado**: uma recorrência detectada nunca cria transações provisórias; ela espera a cobrança real, como uma agenda com a geração automática desligada. Edite-a para mudar isso
+- **Sem duplicatas**: um padrão que bate com uma recorrência que você já tem é ignorado
+- **Excluir é definitivo**: uma recorrência detectada que você exclui não é criada de novo
+- **Desfazer uma importação** remove as recorrências detectadas que só essa importação sustentava
+
+A primeira sincronização e toda importação procuram na hora. As sincronizações seguintes procuram no máximo uma vez por dia por workspace, e as contas sincronizadas nesse intervalo entram depois. Quando aparecem itens novos, uma [notificação](/pt-BR/docs/features/notifications) leva à página de Recorrentes filtrada pelo que foi detectado, com os totais do mês contando só esses; **Mostrar todas** traz a lista completa de volta.
 
 ## Histórico de Preços
 

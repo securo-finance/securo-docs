@@ -125,7 +125,7 @@ O `context` traz:
 |----------|----------|
 | `context.secrets` | Os campos secretos da conexão, mais o que o seu plugin devolveu como segredo |
 | `context.config` | Os outros campos da conexão |
-| `context.securo` | `api_url`, `workspace_id`, `connection_id`, `integration` e, com `api_scopes`, `token` |
+| `context.securo` | `api_url`, `workspace_id`, `connection_id`, `integration`, `timezone` (o fuso IANA do workspace, como `America/Sao_Paulo`, para transformar os horários UTC de um provedor nos dias do workspace) e, com `api_scopes`, `token` |
 
 ### `sync(params, context)`
 

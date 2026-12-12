@@ -39,7 +39,7 @@ Accounts that are not connected here will not show up in Securo. If you later wa
 
 ## 3. Configure Securo
 
-Add your Pluggy credentials to the Securo `.env` file:
+An administrator can paste the Client ID and Client Secret under **Admin Settings → Bank connections → Pluggy** instead, with no restart (see [Provider credentials in the app](/docs/features/bank-sync#provider-credentials-in-the-app)). Or add them to the Securo `.env` file:
 
 ```bash
 PLUGGY_CLIENT_ID=your-client-id-here
@@ -62,6 +62,32 @@ Restart the backend after updating the environment. Securo automatically detects
 ![Connect Bank](/screenshots/pluggy-connect-bank.png)
 
 You don't need to copy any IDs. The widget handles the authentication flow, and Securo stores the connection internally. After connecting, your bank accounts appear alongside manual accounts on the Accounts page. If the bank you're looking for doesn't show up in the popup, it hasn't been connected in MeuPluggy yet — go back to step 2.
+
+## Pix and Transfers
+
+Pluggy files every Pix as a transfer, whether you paid for a pizza or moved money to your own account at another bank. Securo looks at who is on the other side, by CPF/CNPJ or by name, and compares it with the account holder:
+
+- **The holder**: it stays a transfer between your own accounts, out of income and expenses
+- **Someone else**: it counts as income or an expense, and your [rules](/docs/features/rules) categorize it
+- **Nobody to compare with** (a bill payment, a move to investments): the bank's category is kept
+
+A debit card purchase the bank files as a transfer counts as an expense, and your rules categorize it too.
+
+## A Pluggy Client per Workspace
+
+By default every workspace connects its banks under the instance's Pluggy account. When people share a Securo instance but not a Pluggy account, such as a family, an administrator can give a workspace its own:
+
+1. Go to **Admin Settings → Bank connections** and click **Manage** on Pluggy
+2. Open the **Workspaces** tab and find the workspace
+3. Click **Set client** and enter the Client ID and Client Secret of that Pluggy account
+
+Workspaces without their own client keep using the instance credentials. Saved values are encrypted and never shown again. If a workspace's client can't be read anymore, Pluggy is unavailable there until you replace or remove it; it never falls back to the instance's account.
+
+<Callout type="warn">
+Set the client before anyone connects a bank in that workspace. A Pluggy connection only exists under the client that created it, so Securo refuses a change that would move existing connections to another client: delete those connections first. The same goes for changing the instance's Client ID while workspaces that use it have connections. Replacing the secret of the same client is always allowed.
+</Callout>
+
+The [webhook](#webhook-optional) works only for the instance's client. Connections under a workspace's own client sync on the schedule.
 
 ## Webhook (Optional)
 

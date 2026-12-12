@@ -16,6 +16,8 @@ A recurring transaction is a template that defines:
 - **Category**: one category, or a [split across several](#split-recurring-bills)
 - **Frequency**: How often it repeats (weekly, biweekly, monthly, quarterly, twice a year, or yearly)
 - **Weekend adjustment**: leave the date alone, or move an occurrence that lands on a weekend to the **Friday before** or the **Monday after**, the way a bank or an employer would
+- **Due day rule**: a **Day of the month**, or a **Business day of the month** (the 5th business day, say), optionally counting Saturdays as Brazilian labour law does for salaries
+- **Holidays**: a holiday calendar the business-day count and the weekend adjustment skip, by country and optionally by state or region (BR, BR-SP, US-NY…), for about 250 countries. Brazil also skips the days FEBRABAN closes the clearing system, such as Carnival and Corpus Christi
 - **Next date**: When the next occurrence is due
 - **End date** (optional): When the schedule stops generating occurrences
 - **Status**: Active or paused
@@ -31,7 +33,7 @@ Monthly, quarterly, twice-yearly and yearly schedules preserve your intended day
 3. Enter the description
 4. Set the amount and currency
 5. Choose the account
-6. Select the frequency (weekly, biweekly, monthly, quarterly, twice a year, or yearly) and, if it matters, the weekend adjustment
+6. Select the frequency (weekly, biweekly, monthly, quarterly, twice a year, or yearly) and, if it matters, the weekend adjustment, the due day rule and the holidays
 7. Set the start date (and optionally an end date)
 8. Click **Save**
 
@@ -52,7 +54,9 @@ The recurring transactions page shows a table with all your schedules:
 | Frequency  | How often it repeats                           |
 | Next Date  | When the next transaction will be generated    |
 | Status     | Active or paused                               |
-| Actions    | Edit or delete the schedule                    |
+| Actions    | Edit, duplicate or delete the schedule         |
+
+**Duplicate** opens the form filled with everything from that schedule, including its due day, holidays and matching settings, with the start date set to today and no end date. Change what is different and save: it creates a new schedule and leaves the original alone. A copy of a paused schedule starts paused.
 
 ## Split Recurring Bills
 
@@ -71,9 +75,39 @@ Click **Generate Pending** to create all overdue recurring transactions at once.
 
 Recurring bills connect to the transactions that actually pay them. When a transaction (synced, imported or typed in) matches an upcoming occurrence on the same account with the exact amount, a similar description and a close date, Securo links it to the schedule instead of creating a duplicate, replacing the generated placeholder if one exists. A linked transaction can be unlinked from its edit dialog.
 
+Each schedule can loosen the match for itself under **Matching with bank transactions** in its form:
+
+- **Words on the bank statement**: comma-separated words; a transaction whose description contains one of them counts as this bill even under another name, like a salary that arrives as "Transferência Recebida"
+- **Days it may be late**: up to 15 days of grace after the due date
+- **Amount tolerance (%)**: up to 50%, for a rent that carries the month's utilities. A charge matched on an approximate amount is linked only when it is the single candidate
+
+A charge that already arrived for a schedule without auto-generate is linked by the hourly run, so it isn't projected again next to the real one.
+
 The threshold is a **matching rule** you can read and change: *Same account, exact amount* under **Rules → Matching rules → Recurring**. Widen its date window, lower the description similarity, or add a rule of your own that only suggests instead of linking. See [Payment Matching](/docs/features/reconciliation).
 
 The **recurring badge** in the transaction list appears only on transactions actually linked to a schedule, so two purchases that merely share a description are never both marked as recurring.
+
+## Recurring on Your Cards
+
+Below the schedules, **Recurring on your cards** lists what repeats in your credit card charges over the last 12 months, without you setting up anything. Installments and Pix are left out, and the section says how many installment rows it skipped.
+
+- **Subscriptions**: a service billed about once a month at a steady amount, with its monthly cost, the number of charges and whether it is **Active** or **Stopped**. A bill that varies a lot shows its average (**/month on average**) and the last charge. The card's header sums the active ones per month
+- **Habits**: frequent spending at the same place with varying amounts, such as food delivery or a regular store, summed over the 12 months. A brand is a habit once it appears in at least 6 months, or more than 3 times in a month
+
+Charges are grouped by the store's name, so one service printed two ways is one item and two plans of the same service are two. **Active only** hides what has stopped. **Hide from this list** takes an item away in this browser, for this workspace; **Show hidden** brings it back. A charge in a currency with no exchange rate is left out, and the section says which currencies.
+
+These items are found, not scheduled: they don't generate transactions or count in the month totals. To track one as a bill, create a schedule [from one of its transactions](#from-a-transaction).
+
+## Detected Recurring Items
+
+When a bank sync or a file import brings in new transactions, Securo looks for bills that repeat in those accounts and adds them to the list with a **Detected** label. It takes charges that come weekly, monthly, quarterly, every six months or yearly, at an amount within about 20% of their usual value, and that are still being charged. Credit card accounts are left to [Recurring on your cards](#recurring-on-your-cards).
+
+- **Nothing is generated**: a detected item never creates placeholder transactions; it waits for the real charge like a schedule with automatic generation off. Edit it to change that
+- **No duplicates**: a pattern that matches a recurring item you already have is skipped
+- **Deleting one is final**: a detected item you delete is not created again
+- **Undoing an import** removes the detected items only that import supported
+
+A first sync and every import look right away. Later syncs look at most once a day per workspace, and accounts synced in between are picked up afterwards. When new items are found, a [notification](/docs/features/notifications) links to the Recurring page filtered to what was detected, with the month totals counting only those; **Show all** brings back the full list.
 
 ## Price History
 

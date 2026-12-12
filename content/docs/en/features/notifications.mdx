@@ -22,6 +22,8 @@ The bell sits in the top bar, with the number of unread notifications. It opens 
 | Shared expenses | Someone adds or changes an expense they share with you in a [group](/docs/features/groups), or changes your share |
 | Group payments | Someone records a payment to you or from you in a group |
 | Backups | A scheduled [backup](/docs/deployment/docker#backups) failed, until one works |
+| Detected recurring | A sync or an import found [repeating bills](/docs/features/recurring#detected-recurring-items) and added them to Recurring |
+| Categories suggested by the agent | The agent picked categories for transactions [no rule matched](/docs/features/rules#when-no-rule-matches), and they wait for your answer |
 
 Each kind follows its module, so a workspace without budgets never hears about budgets. Budgets and group notices reach viewers too; the rest goes to whoever can act on it (owners, editors and managers). Budgets are counted in your own currency and with your own share. Budgets, bills, reminders, matches, invoices and backups are checked every hour, so they can take up to an hour to show up or clear.
 

@@ -59,6 +59,15 @@ O jeito mais rápido de escrever uma regra é a partir da transação que deveri
 
 Clique em **Pacotes de Regras** para navegar e instalar conjuntos prontos. São coleções de regras para padrões comuns de transação que economizam o trabalho de montar a categorização do zero.
 
+Um pacote instalado acompanha as atualizações do Securo:
+
+- Uma regra que você nunca editou recebe a versão nova do pacote, ou é removida se o pacote deixou de trazê-la
+- Uma regra que você editou fica como você deixou
+- As regras acrescentadas ao pacote são criadas para você, a não ser que você não tenha mais a categoria que elas usam
+- Uma regra que você excluiu não volta, a não ser que você instale o pacote de novo
+
+Só as regras mudam: as transações mantêm as categorias que têm. Para rodar as regras atualizadas nas transações antigas, use [Reaplicar Todas](#reaplicando-regras), que só preenche as que estão sem categoria.
+
 Você também pode **exportar suas regras como JSON** e importá-las em outra instância do Securo, útil para compartilhar uma configuração ou migrar de servidor.
 
 ## Reaplicando Regras
@@ -75,6 +84,21 @@ Isso é especialmente útil quando você:
 As regras são avaliadas do menor número de prioridade para o maior. Como a categoria fica com a primeira regra que corresponder, coloque as regras mais específicas em números baixos e as genéricas em números altos, para que uma regra genérica nunca reivindique uma transação antes de a mais precisa ter a chance.
 
 A página de regras permite ordenar por **Prioridade**, **Nome** ou **Categoria**, e uma lista longa pode ser reduzida buscando pelo nome ou filtrando por categoria, situação (ativa ou inativa) e ação.
+
+## Quando Nenhuma Regra se Aplicar
+
+As regras de categorização terminam com uma última linha, **Quando nenhuma regra se aplicar**, que decide o que acontece com uma transação que nenhuma delas categorizou. Por padrão ela fica sem categoria. Escolha **Pedir para um agente** e um dos seus [agentes](/pt-BR/docs/features/agents) para que ele leia essas transações e escolha uma categoria:
+
+- **Sugerir** (o padrão): a escolha do agente espera em **Esperando você**, ao lado das perguntas de conciliação, com **Aceitar**, **Rejeitar** e **Aceitar todas**. Cada sugestão diz o quanto o agente tem certeza
+- **Aplicar**: o agente define a categoria sozinho. Uma categoria que uma pessoa escolheu nesse meio-tempo prevalece, e você ainda pode trocá-la depois
+
+As transações novas são lidas automaticamente, em até um minuto, e o modelo só é chamado quando há algo para ler. As transações de antes de você escolher o agente ficam como estão até você clicar em **Categorizar as antigas**, que lê até 200 por vez. O agente lê a descrição, o beneficiário, o valor e a data pela conexão do próprio provedor de IA, e só recebe as categorias do seu workspace para escolher. Linhas divididas, pernas de transferência, saldos iniciais e linhas ignoradas nunca são enviadas.
+
+Em **Esperando você**, cada sugestão abre num seletor de categoria já com a resposta do agente: mantenha ou escolha outra. Ao salvar uma, o Securo procura as transações sem categoria com a mesma descrição e oferece colocá-las na mesma categoria, com **Aplicar a todas** ou **Só esta**. Cada decisão fica guardada, e o agente lê as suas mais recentes (até 50) a cada pedido, então uma correção o ensina sem precisar de regra.
+
+Quando o mesmo beneficiário ou a mesma descrição foi salvo três vezes com a mesma categoria, aceito ou corrigido, o Securo oferece **Criar regra**; descrições que só mudam em números ou em maiúsculas contam juntas, para que o agente não seja mais necessário nesse caso. Entradas e saídas nunca são agrupadas juntas, e a descrição de um Pix ou de uma transferência não gera oferta de regra, porque a regra pegaria também os que vão no sentido contrário. Enquanto houver sugestões esperando, uma [notificação](/pt-BR/docs/features/notifications) **Categorias para revisar** mostra quantas são; ela tem seu próprio interruptor nas preferências de notificação.
+
+Essa linha só aparece com os agentes de IA ligados (`AGENTS_ENABLED`), e não custa nada até um agente ser escolhido.
 
 ## Regras de Conciliação, Fila e Histórico
 

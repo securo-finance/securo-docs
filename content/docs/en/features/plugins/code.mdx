@@ -125,7 +125,7 @@ plugin = Payouts()
 |-----------|---------|
 | `context.secrets` | The connection's secret fields, plus what your plugin returned as secrets |
 | `context.config` | The connection's other fields |
-| `context.securo` | `api_url`, `workspace_id`, `connection_id`, `integration` and, with `api_scopes`, `token` |
+| `context.securo` | `api_url`, `workspace_id`, `connection_id`, `integration`, `timezone` (the workspace's IANA timezone, such as `America/Sao_Paulo`, to turn a provider's UTC timestamps into the workspace's days) and, with `api_scopes`, `token` |
 
 ### `sync(params, context)`
 

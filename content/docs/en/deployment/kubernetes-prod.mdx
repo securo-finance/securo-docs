@@ -150,6 +150,8 @@ persistence:
 `ReadWriteOnce` (RWO) storage only works if all pods mounting the volume are scheduled onto the same single node.
 </Callout>
 
+While any claim a pod mounts is `ReadWriteOnce`, the backend, worker, beat and MCP server Deployments use the `Recreate` strategy, so an upgrade stops the old pod before the new one asks for the volume instead of hanging until `helm upgrade --wait` times out. The price is downtime during the upgrade (see [Database Migrations](#7-database-migrations)). With every claim `ReadWriteMany`, or persistence off, they roll. With `existingClaim`, set `persistence.attachments.accessMode` to your claim's mode so the choice matches it. To choose yourself, set `backend.strategy`, `celeryWorker.strategy`, `celeryBeat.strategy` or `mcpServer.strategy`; the value is used as given.
+
 ### Managed Backups
 
 The in-app [managed backups](/docs/deployment/docker#managed-backups-in-the-app) need a volume of their own, and it is off by default. Turn it on with `persistence.backups.enabled: true` (5Gi, `ReadWriteOnce` unless you change `accessMode` and `storageClass`); the Backend, Celery Worker and Celery Beat pods then mount it at `/app/data/backups`, under the same RWX rule as above. Without it, backups run on the server live on pod-local storage and are lost when the pod is replaced, and scheduled backups are turned off because the API and the worker don't share a filesystem. Downloading a backup straight from the page works either way.
@@ -299,6 +301,15 @@ helm install securo oci://ghcr.io/securo-finance/charts/securo \
   --set global.existingSecret=securo-secrets
 ```
 
+To put annotations on the HTTPRoute (for example, for a dashboard such as Homepage to discover the app), use `httpRoute.annotations`, the same way as `ingress.annotations`:
+
+```yaml
+httpRoute:
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Securo
+```
+
 ---
 
 ## 6. Horizontal Pod Autoscaling (HPA)
@@ -335,9 +346,9 @@ helm install securo oci://ghcr.io/securo-finance/charts/securo \
 Every install and upgrade creates a migration Job that runs `alembic upgrade head` with the release's new image and configuration. The backend, Celery worker, Celery beat and MCP server pods start with a `wait-for-schema` init container that checks the database every 5 seconds and lets the pod start only once it is at the migration head of the pod's image.
 
 - **First install**: the Job retries until the database accepts connections, so the bundled PostgreSQL can come up next to it. The other pods stay in `Init` until the Job finishes
-- **Upgrade**: the new pods stay in `Init` until the database reaches the new image's head, and the Deployments keep the old pods serving until then. A migration that rewrites a large table keeps them there for as long as it takes, so give `helm upgrade --wait` a `--timeout` above that
+- **Upgrade**: the new pods stay in `Init` until the database reaches the new image's head. A Deployment that rolls keeps its old pods serving until then; one on `Recreate`, the default while a claim it mounts is `ReadWriteOnce`, stops them first, so Securo is down until the migration finishes. A migration that rewrites a large table keeps them there for as long as it takes, so give `helm upgrade --wait` a `--timeout` above that
 - **Following it**: each upgrade gets a fresh Job, named after its pod template and the release revision, and Helm deletes the previous one. Read its output with `kubectl logs job/<name>`
-- **When it fails**: the new pods stay in `Init` and the old ones keep serving. Fix the cause and run `helm upgrade` again
+- **When it fails**: the new pods stay in `Init`. Under a rolling update the old ones keep serving; under `Recreate` they are already gone, so Securo stays down until you fix it. Fix the cause and run `helm upgrade` again
 - **Going back**: an older image does not downgrade the database, so its pods stay in `Init`. Restore the backup you took before the upgrade, or stay on the newer version
 
 Before this change the Job was a `post-install` and `post-upgrade` hook, which Helm runs only after the new pods are ready: each upgrade with a schema change served the new code against the old schema until the Job finished.

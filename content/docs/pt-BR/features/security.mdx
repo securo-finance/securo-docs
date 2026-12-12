@@ -101,7 +101,9 @@ Toda ação administrativa fica registrada: quem fez, a conta afetada, cada camp
 
 Scripts e integrações podem chamar a API REST sem sessão por meio de um **token de acesso**. Cada token pertence a **um workspace** e ao membro que o criou, e carrega escopos como `transactions:read` ou `accounts:write` (escrita inclui leitura). Os recursos são `accounts`, `connections`, `transactions`, `categories`, `payees`, `rules`, `budgets`, `goals`, `recurring`, `assets` e `invoices`, mais `reports:read`.
 
-Os tokens são gerenciados pela API, a partir de uma sessão logada, em `/api/access-tokens`:
+Abra **Tokens de acesso** no menu da conta para criar, listar e revogar os tokens do workspace que está na tela. Dê um nome ao token, escolha quando ele expira (ou **Nunca**) e marque **Leitura** ou **Escrita** para cada recurso em **Permissões**; quem é leitor só pode marcar leitura. O token novo aparece uma única vez, com **Copiar token**. A lista mostra quem criou cada token, quando foi usado pela última vez e quando expira, com um botão **Revogar**.
+
+O mesmo pode ser feito pela API, a partir de uma sessão logada, em `/api/access-tokens`:
 
 - `POST` com um `name`, os `scopes` e `expires_in_days` (90 por padrão, ou `null` para um token que nunca expira) cria um. O segredo, que começa com `sct_`, é **mostrado uma única vez**; o Securo guarda só o hash dele
 - `GET` lista os tokens com o último uso de cada um. Proprietários veem todos os tokens do workspace, os outros membros só os próprios

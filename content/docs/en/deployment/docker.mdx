@@ -134,6 +134,8 @@ The header is only read past a proxy whose address is in `TRUSTED_PROXY_NETWORKS
 
 The bundled nginx resolves the backend through the platform's DNS at startup, which works on Docker, Podman and Kubernetes alike. If your platform needs a specific resolver, set `NGINX_RESOLVER` on the frontend service.
 
+The bundled nginx also caps the size of a request body at `30m`, enough for the largest upload the backend accepts by default (25 MB for an agents knowledge file, 10 MB for attachments and documents) plus the form's overhead. If you raise `AGENTS_KNOWLEDGE_MAX_FILE_SIZE_MB`, `STORAGE_MAX_FILE_SIZE_MB` or `DOCUMENT_AI_MAX_FILE_SIZE_MB`, raise `NGINX_CLIENT_MAX_BODY_SIZE` on the frontend service above it too, or nginx turns the largest uploads away with a 413. A manual bank sync, which on a first sync after reconnecting fetches the whole history, gets up to 5 minutes through it; past that, the app says the sync may still finish in the background.
+
 If you run **Traefik** instead of wiring your own proxy, the frontend service supports its labels as an opt-in: set `TRAEFIK_ENABLE=true` and `TRAEFIK_NETWORK=<the network Traefik listens on>` (optionally `TRAEFIK_RESOURCE_NAME`, unique per deployment). Off by default, so existing setups are untouched.
 
 ### Other Tuning Knobs
@@ -385,6 +387,16 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **`docker-compose.prod.yml` reads `WEB_CONCURRENCY`** (default `1`) to run more API processes. Each one keeps its own database pool, so keep `WEB_CONCURRENCY` × (`DB_POOL_SIZE` + `DB_MAX_OVERFLOW`) under the database's `max_connections` (see [Other Tuning Knobs](#other-tuning-knobs))
 - **A new account starts with a short conversation** instead of the language dialog and the sidebar tour (see [First Launch](/docs/getting-started/first-launch)). Accounts that already exist are not affected
 - **The Compose files and the Helm chart pass the Pluggy webhook settings** to the containers. If you keep your own compose file and want the [webhook](/docs/features/bank-sync/pluggy#webhook-optional), add `PLUGGY_WEBHOOK_SECRET`, `PLUGGY_WEBHOOK_SECRET_PREVIOUS` and `PLUGGY_WEBHOOK_ROTATING` to the backend's environment
+
+### Updating to v0.26.0
+
+- **The update runs migrations 159 to 168.** Migration 168 links each connected account to its bank connection, the ground for [joint accounts](/docs/features/bank-sync#joint-accounts). If an older version left two accounts with the same bank id on one connection, it keeps one, preferring an open account and then the one with more transactions, and sets the other aside with all its transactions instead of stopping the upgrade
+- **Installed rule packs follow their updates** at startup and every hour: rules you never edited change with the pack, and your edits and deletions stay (see [Rule Packs](/docs/features/rules#rule-packs)). With Pluggy, a Pix to someone else or a card purchase is no longer filed as a transfer
+- **Recurring items are created from your transactions** after each sync or import (see [Detected Recurring Items](/docs/features/recurring#detected-recurring-items)). They never create transactions on their own
+- **Pluggy card entries follow their sign.** Rows imported the old way are corrected on the next sync; a type you set by hand stays
+- **Card bill payments are read from the next sync on,** so a bill shows as paid once its connection syncs again; payments from before the update are not filled in (see [Accounts](/docs/features/accounts))
+- **The bundled nginx accepts request bodies up to 30 MB** (15 MB before), and `NGINX_CLIENT_MAX_BODY_SIZE` on the frontend service changes it (see [Proxies and Rate Limiting](#proxies-and-rate-limiting))
+- **Helm:** the backend, worker, beat and MCP server are recreated instead of rolled while they mount a `ReadWriteOnce` volume, so Securo is down until the migration finishes (see [Database Migrations](/docs/deployment/kubernetes-prod#7-database-migrations))
 
 ## Monitoring
 

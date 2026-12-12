@@ -38,6 +38,9 @@ Persistence is enabled by default for the database, attachments, and the agents 
 | `secret.secretKey` | empty | Signs sign-in tokens and encrypts saved credentials. Left empty, Securo generates a unique key on the first start and keeps it in the database; set your own to manage it yourself |
 | `ingress.enabled` | `false` | Create an Ingress; `/api` is routed straight to the backend, everything else to the frontend |
 | `httpRoute.enabled` | `false` | Gateway API HTTPRoute, as an alternative to Ingress, with the same `/api` split |
+| `httpRoute.annotations` | `{}` | Annotations on the HTTPRoute, like `ingress.annotations` on the Ingress |
+| `frontend.clientMaxBodySize` | `"30m"` | Largest request body the frontend's nginx accepts. Keep it above the backend's highest upload limit (25 MB for an agents knowledge file), or the largest uploads get a 413 |
+| `backend.strategy` (also `celeryWorker`, `celeryBeat`, `mcpServer`) | `{}` | The Deployment's update strategy. Empty, it is `Recreate` while any claim the pod mounts is `ReadWriteOnce` and `RollingUpdate` otherwise; anything set is used as given |
 | `frontend.backendUrl` | derived | Where the frontend's nginx proxies `/api`. Defaults to the backend service's fully qualified name (`<release>-backend.<namespace>.svc.cluster.local`); override for a non-standard cluster domain |
 | `persistence.*` | `enabled` | PVCs for database, attachments, agents knowledge |
 | `config.storageProvider` | `"local"` | `s3` keeps attachments in an S3-compatible bucket instead of the attachments PVC; see [Kubernetes (Helm) Production](/docs/deployment/kubernetes-prod#s3-compatible-object-storage) |
@@ -60,7 +63,7 @@ helm show values oci://ghcr.io/securo-finance/charts/securo --version 0.14.0
 helm upgrade securo oci://ghcr.io/securo-finance/charts/securo --version <NEW_VERSION>
 ```
 
-Every install and upgrade runs a migration Job with the new image, and the backend, worker, beat and MCP server pods wait in `Init` until the database reaches that image's schema, while the old pods keep serving. Give `helm upgrade --wait` a `--timeout` longer than the migration takes. Back up your database before upgrading, as with any deployment method. Details in [Database Migrations](/docs/deployment/kubernetes-prod#7-database-migrations).
+Every install and upgrade runs a migration Job with the new image, and the backend, worker, beat and MCP server pods wait in `Init` until the database reaches that image's schema. Under a rolling update the old pods keep serving meanwhile; under `Recreate`, the default while a claim is `ReadWriteOnce`, they stop first, so Securo is down until the migration finishes and the new pods start. Give `helm upgrade --wait` a `--timeout` longer than the migration takes. Back up your database before upgrading, as with any deployment method. Details in [Database Migrations](/docs/deployment/kubernetes-prod#7-database-migrations).
 
 Upgrading to 0.20.0 with `mcpServer.enabled: true`: `/mcp` is no longer routed by that setting alone. Set `mcpServer.publicRoute: true` and point `config.agentsExternalMcpUrl` at the public URL, or external MCP clients get a 404 after the upgrade. The [Docker guide](/docs/deployment/docker#updating-to-v0200) lists the other changes of that version (the generated `SECRET_KEY` and the MCP tokens to create again).
 
