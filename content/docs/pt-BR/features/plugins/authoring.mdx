@@ -236,7 +236,7 @@ Um **relatório de consulta** é só dados: o Securo soma os valores com as mesm
 | `measure` | `expenses` (padrão), `income` ou `net` |
 | `group_by` | `category`, `category_group`, `payee`, `account` ou `month` |
 | `categories` | Opcional, até 50: chaves das categorias do seu plugin ou das padrão. Sem ele, todas as categorias contam |
-| `chart` | `bar` (padrão), `line`, `area`, `pie` ou `table`. `line` e `area` pedem `group_by: "month"`; um `pie` não mostra meses nem `net` |
+| `chart` | `bar` (padrão), `line`, `area`, `pie` ou `table`. `line` e `area` pedem `group_by: "month"`; um `pie` não mostra meses nem `net` e é desenhado como barras ordenadas: cada parte na sua linha, da maior para a menor, com a fatia e o valor |
 | `limit` | De 3 a 20, padrão 10: os maiores grupos mostrados, com o resto somado em um só. Não vale por mês |
 
 Um **relatório com código** (`"code": true`) é calculado pelo próprio plugin, então precisa de um [`runtime`](/pt-BR/docs/features/plugins/code). Deixe de fora `group_by` e `categories` e liste em `inputs` os dados que ele recebe: `transactions`, `accounts`, `categories` e `goals`, cada um com seu escopo de leitura (`transactions:read`, `accounts:read`, `categories:read`, `goals:read`) em `api_scopes`. As metas vêm com os valores também na moeda de quem está vendo. Quem instala vê isso e concorda. Veja [Relatórios](/pt-BR/docs/features/plugins/code#reportparams-context) para o método que ele implementa.
@@ -340,7 +340,7 @@ Depois da próxima execução do catálogo, os workspaces que têm o seu plugin 
 
 Então é seguro melhorar um plugin com o tempo: você não consegue sobrescrever as mudanças de ninguém.
 
-Se uma atualização precisa de um Securo mais novo, suba o `min_securo_version`. Instâncias mais antigas ficam com a versão que têm e mostram o que falta.
+Se uma atualização precisa de um Securo mais novo, suba o `min_securo_version`. Instâncias mais antigas ficam com a versão que têm e mostram o que falta. Quando o catálogo lista várias versões de um plugin, o Securo oferece, instala e atualiza para a mais nova que ele consegue rodar, e a página do plugin diz qual versão uma atualização do Securo traria. Uma atualização nunca volta para uma versão mais antiga.
 
 ## Regras do Catálogo
 

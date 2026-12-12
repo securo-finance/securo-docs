@@ -42,6 +42,8 @@ Cada fatura fechada sabe quanto foi pago, quanto ainda espera o banco e quanto f
 
 Quando o banco diz se um crédito no cartão é **estorno** ou **pagamento de fatura**, o Securo segue o banco antes da categoria ou de um débito de mesmo valor: um estorno sempre abate a sua fatura e nunca é pareado como transferência. Créditos que o banco não classifica são lidos como antes.
 
+Um estorno sincronizado também é [vinculado](/pt-BR/docs/features/transactions#reembolsos-e-estornos) sozinho à compra que ele devolve, quando exatamente uma compra anterior no mesmo cartão bate com ele por inteiro: mesmo valor, moeda, estabelecimento e final do cartão. Um estorno parcial, um empate entre compras ou um estorno já vinculado fica para você vincular, e a categoria do estorno nunca muda. Um vínculo que você salva à mão durante a sincronização é mantido.
+
 <Callout type="info">
 Compras sincronizadas antes desse recurso não têm o final do cartão. Numa instalação própria, dá para preenchê-las com os dados que o provedor já enviou usando `backend/scripts/backfill_transaction_card_numbers.py`: rode uma vez sem argumentos, para uma simulação que só mostra contagens, e de novo com `--apply`, com o worker do Celery parado enquanto ele roda.
 </Callout>

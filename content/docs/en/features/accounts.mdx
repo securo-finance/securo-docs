@@ -42,6 +42,8 @@ Each closed bill knows what was paid on it, what is still waiting for the bank a
 
 When the bank says whether a credit on the card is a **refund** or a **bill payment**, Securo goes by that before the category or a matching debit: a refund always lowers its bill and is never paired as a transfer. Credits the bank doesn't classify are read as before.
 
+A synced refund is also [linked](/docs/features/transactions#reimbursements-and-refunds) on its own to the purchase it returns, when exactly one earlier purchase on the same card matches it in full: same amount, currency, merchant and card ending. A partial refund, a tie between purchases or a refund already linked is left for you to link, and the refund's category is never changed. A link you save by hand during the sync is kept.
+
 <Callout type="info">
 Purchases synced before this feature have no card ending. A self-hosted install can fill them from the data the provider already sent with `backend/scripts/backfill_transaction_card_numbers.py`: run it once without arguments for a dry run that only prints counts, then again with `--apply`, with the Celery worker stopped while it runs.
 </Callout>

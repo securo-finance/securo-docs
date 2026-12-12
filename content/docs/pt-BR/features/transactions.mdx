@@ -155,6 +155,8 @@ Quando alguém te devolve um dinheiro, ou uma loja estorna uma compra, vincule e
 - Pela despesa: abra a transação e use **Reembolsos e estornos** no diálogo, ou **Adicionar reembolsos…** no menu de contexto da linha. Um seletor sugere linhas de datas próximas e busca em todas as transações; defina quanto de cada uma vai para esta despesa
 - Pelo pagamento: **Vincular como reembolso de…** escolhe a transação que ele reembolsa
 
+Num cartão de crédito sincronizado, um estorno que o banco identifica como tal é vinculado sozinho à compra quando só uma compra bate com ele por inteiro (veja [Contas](/pt-BR/docs/features/accounts)).
+
 Funciona nos dois sentidos: uma entrada também pode ter estornos vinculados, desde que cada vínculo vá na direção oposta. Um pagamento pode ser dividido entre várias despesas, mas nunca vinculado por mais do que o seu valor. Cada vínculo sai do pagamento no mês e na categoria dele, e da despesa nos dela. Uma despesa reembolsada além do total conta o excedente como entrada na sua categoria.
 
 Na lista, uma despesa vinculada mostra o líquido com que conta abaixo do valor do banco, e um pagamento totalmente vinculado mostra o selo **Reembolso** no lugar da categoria. Os vínculos entram nos [backups](/pt-BR/docs/deployment/docker#backups-gerenciados-no-app) e nas restaurações.
