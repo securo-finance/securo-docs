@@ -236,7 +236,7 @@ A **query report** is data only: Securo adds up the figures with the same rules 
 | `measure` | `expenses` (default), `income` or `net` |
 | `group_by` | `category`, `category_group`, `payee`, `account` or `month` |
 | `categories` | Optional, up to 50: keys of your plugin's categories or of the built-in ones. Left out, all categories count |
-| `chart` | `bar` (default), `line`, `area`, `pie` or `table`. `line` and `area` need `group_by: "month"`; a `pie` can't show months or `net` |
+| `chart` | `bar` (default), `line`, `area`, `pie` or `table`. `line` and `area` need `group_by: "month"`; a `pie` can't show months or `net`, and is drawn as ranked bars: each part on its own row, largest first, with its share and value |
 | `limit` | 3 to 20, default 10: the largest groups shown, with the rest added up as one. Not used by month |
 
 A **code report** (`"code": true`) is computed by the plugin itself, so it needs a [`runtime`](/docs/features/plugins/code). Leave out `group_by` and `categories`, and list in `inputs` the data it gets: `transactions`, `accounts`, `categories` and `goals`, each with its read scope (`transactions:read`, `accounts:read`, `categories:read`, `goals:read`) in `api_scopes`. Goals come with their amounts also in the viewer's currency. The person installing sees and agrees to that. See [Reports](/docs/features/plugins/code#reportparams-context) for the method it implements.
@@ -340,7 +340,7 @@ After the next catalog run, workspaces that have your plugin see **Update availa
 
 So it's safe to improve a plugin over time: you can't overwrite someone's own changes.
 
-If an update needs a newer Securo, raise `min_securo_version`. Older instances keep the version they have and show what's needed.
+If an update needs a newer Securo, raise `min_securo_version`. Older instances keep the version they have and show what's needed. When the catalog lists several releases of a plugin, Securo offers, installs and updates to the newest one it can run, and the plugin page says which version a Securo upgrade would bring. An update never moves to an older version.
 
 ## Catalog Rules
 
