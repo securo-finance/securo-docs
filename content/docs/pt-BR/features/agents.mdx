@@ -121,7 +121,7 @@ As ferramentas de transação trazem as partes de uma transação [dividida por 
 
 Para planejar faturas de cartão, o `aggregate` aceita o mesmo `accounting_mode` do `list_transactions`: com `accrual`, uma compra no cartão conta na data efetiva da fatura, tanto no filtro de período quanto nos agrupamentos por dia ou mês. O `list_accounts` traz o `statement_close_day` e o `payment_due_day` de cada cartão, e o `list_transactions` traz a posição da parcela e a data da compra, o `effective_bill_date` e o `bill_id`, e se a transação está paga ou ignorada; passe `exclude_ignored=true` para deixar de fora as ignoradas. São as transações já registradas: uma parcela que o banco ainda não enviou não aparece nelas.
 
-Duas ferramentas somente leitura olham para frente: **get_recurring_subscriptions** encontra despesas recorrentes, assinaturas e receitas periódicas no seu histórico, e **get_cashflow_forecast** simula o seu saldo dia a dia pelos próximos 7 a 365 dias (90 por padrão), com quanto tempo o dinheiro dura e o risco de faltar. Os mesmos dados estão na API em `/api/forecast/recurring` e `/api/forecast/cashflow`. Transações que já vêm de uma das suas [agendas recorrentes](/pt-BR/docs/features/recurring) não são detectadas de novo.
+Duas ferramentas somente leitura olham para frente: **get_recurring_subscriptions** encontra despesas recorrentes, assinaturas e receitas periódicas no seu histórico, e **get_cashflow_forecast** simula o seu saldo dia a dia pelos próximos 7 a 365 dias (90 por padrão), com quanto tempo o dinheiro dura e o risco de faltar. Os mesmos dados estão na API em `/api/forecast/recurring` e `/api/forecast/cashflow`. Transações que já vêm de uma das suas [agendas recorrentes](/pt-BR/docs/features/recurring) não são detectadas de novo. O valor esperado de um item detectado é a mediana das cobranças, então um mês fora do comum (um bônus, um estorno, uma tarifa avulsa) não muda esse valor. Na previsão, uma agenda que você criou vale mais que um padrão detectado com o mesmo nome de estabelecimento na mesma conta, sejam quais forem os valores, para que a mesma receita ou conta não seja contada duas vezes; sem esse nome em comum, o valor, a conta e a categoria precisam bater.
 
 ## Servidores MCP
 
@@ -154,7 +154,7 @@ A memória guarda até 40 entradas e 4.000 caracteres, contando as de todos os a
 
 ## Conversando com um Agente
 
-Abra um agente e use a aba **Chat** para falar com ele. As conversas são de múltiplos turnos e exibem as respostas em streaming conforme são geradas. O agente conhece a página em que você está, então você pode perguntar sobre "esta lista" ou "esta transação" e ele entende o contexto. Conversas anteriores ficam salvas e listadas na barra lateral.
+Abra um agente e use a aba **Chat** para falar com ele. As conversas são de múltiplos turnos e exibem as respostas em streaming conforme são geradas. O agente conhece a página em que você está, então você pode perguntar sobre "esta lista" ou "esta transação" e ele entende o contexto. Conversas anteriores ficam salvas e listadas na barra lateral. Todo agente responde no idioma da sua conta, seja qual for o provedor de IA.
 
 Depois que você envia uma mensagem, a resposta continua no servidor: fechar a aba, recarregar a página ou perder a rede não a interrompe, e abrir a conversa de novo, neste navegador ou em outro, mostra a resposta chegando de onde ela está. Uma segunda mensagem espera a resposta terminar, e **Parar** a cancela. Uma resposta cortada pelo servidor (um reinício, o Redis fora do ar) aparece como interrompida.
 
