@@ -187,7 +187,7 @@ Administradores veem o estado atual e podem reescrever o assunto e o corpo, em i
 
 ## Tipos de Anexo Aceitos
 
-Os anexos de transações e de cobranças aceitam `jpg, jpeg, png, webp, gif, heic, pdf, xml` por padrão. Imagens e PDFs abrem na prévia do app; qualquer outro tipo, XML incluído, é sempre entregue como download, então um arquivo nunca é exibido no próprio endereço do app. Quando alguém escolhe um arquivo de outro tipo, o erro lista os tipos que o seu servidor aceita.
+Os anexos de transações e de cobranças aceitam `jpg, jpeg, png, webp, gif, heic, pdf, xml, csv` por padrão. Imagens e PDFs abrem na prévia do app; qualquer outro tipo, XML e CSV incluídos, é sempre entregue como download, então um arquivo nunca é exibido no próprio endereço do app. Quando alguém escolhe um arquivo de outro tipo, o erro lista os tipos que o seu servidor aceita.
 
 Para mudar a lista, defina `STORAGE_ALLOWED_EXTENSIONS` com as extensões que você quer, separadas por vírgula. O backend lê a variável do próprio ambiente, e o `.env` sozinho não chega até ele: adicione a chave, sem valor, ao bloco compartilhado `x-backend-env` no topo do `docker-compose.prod.yml` (e do `docker-compose.yml`, se você usa), e defina o valor no `.env`:
 

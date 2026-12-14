@@ -187,7 +187,7 @@ Administrators see the current state and can rewrite the subject and body in Eng
 
 ## Accepted Attachment Types
 
-Transaction and invoice attachments accept `jpg, jpeg, png, webp, gif, heic, pdf, xml` by default. Images and PDFs open in the app's preview; any other type, XML included, is always served as a download, so a file is never rendered on the app's own address. When someone picks a file of another type, the error lists the types your server accepts.
+Transaction and invoice attachments accept `jpg, jpeg, png, webp, gif, heic, pdf, xml, csv` by default. Images and PDFs open in the app's preview; any other type, XML and CSV included, is always served as a download, so a file is never rendered on the app's own address. When someone picks a file of another type, the error lists the types your server accepts.
 
 To change the list, set `STORAGE_ALLOWED_EXTENSIONS` to the extensions you want, comma separated. The backend reads it from its own environment, and `.env` does not reach it on its own: add the key, with no value, to the shared `x-backend-env` block at the top of `docker-compose.prod.yml` (and `docker-compose.yml`, if you use it), then set the value in `.env`:
 

@@ -1,6 +1,6 @@
 ---
 title: Importar
-description: Importe extratos bancários e histórico de transações de arquivos OFX, CSV, QIF e CAMT.
+description: Importe extratos bancários e histórico de transações de arquivos OFX, CSV, XLSX, QIF e CAMT.
 ---
 
 O recurso de importação do Securo permite trazer transações de extratos bancários e de outros softwares financeiros. É o jeito mais rápido de popular seu histórico, especialmente quando você está configurando o Securo pela primeira vez ou quando não tem a sincronização bancária ativada.
@@ -11,16 +11,19 @@ A página de Importar tem duas abas: **Transações**, para extratos, e **Invest
 
 ## Formatos Suportados
 
-O Securo aceita quatro formatos de arquivo:
+O Securo aceita cinco formatos de arquivo:
 
 | Formato | Descrição                                              |
 | ------- | ------------------------------------------------------ |
 | **OFX** | Open Financial Exchange, o formato de exportação bancária mais comum |
 | **CSV** | Valores separados por vírgula, flexível e compatível com qualquer planilha |
+| **XLSX** | Uma pasta de trabalho do Excel, lida como um CSV sem precisar salvá-la como CSV antes |
 | **QIF** | Quicken Interchange Format, usado pelo Quicken e por outras ferramentas |
 | **CAMT** | Formato de extrato bancário ISO 20022, usado por bancos europeus |
 
 Os arquivos não precisam estar em UTF-8: um CSV ou QIF salvo pelo Excel ou por um sistema bancário mais antigo em Windows-1252 ou Latin-1 é lido com os acentos certos.
+
+Um arquivo **XLSX** é lido a partir da primeira planilha com dados, começando pelas visíveis. As linhas de título e de dados da conta que o banco coloca acima da tabela são puladas, então a importação começa na linha de cabeçalho, e as células que o Excel guarda como data entram como data. Uma célula formatada só como horário (`hh:mm`) não é lida como data. O mapeamento de colunas, o formato de data e as opções de valor são os mesmos do CSV.
 
 Arquivos QIF do Quicken leem as datas que ele grava para 2000 a 2009 com o ano preenchido por espaço (`3/ 1' 8` é 1º de março de 2008), então um histórico antigo entra sem um buraco de dez anos.
 
@@ -38,7 +41,7 @@ Exportações reais de banco raramente seguem um template fixo, então a importa
 
 - **Beneficiário** e **Notas**: trazem as colunas extras que o seu banco exporta, em vez de perdê-las
 - **ID da transação**: nunca é adivinhado, mapeie explicitamente. Ele comanda a detecção de duplicatas, então um palpite errado descartaria linhas silenciosamente
-- **Formato de data**: escolha o formato quando o banco usa `15.01.2026` ou outros estilos regionais. Em **Automático (detectar)**, a ordem das datas com barra é decidida uma vez para o arquivo inteiro: se alguma data só pode ser mês primeiro (`11/28/2026`) e nenhuma só pode ser dia primeiro, todas as linhas são lidas com o mês primeiro, então um arquivo nunca mistura as duas. Um horário depois da data (`2024-01-16 09:12:40`, como nos extratos do Revolut) é ignorado e a linha mantém a data
+- **Formato de data**: escolha o formato quando o banco usa `15.01.2026` ou outros estilos regionais. Em **Automático (detectar)**, a ordem das datas com barra é decidida uma vez para o arquivo inteiro: se alguma data só pode ser mês primeiro (`11/28/2026`) e nenhuma só pode ser dia primeiro, todas as linhas são lidas com o mês primeiro, então um arquivo nunca mistura as duas. Um horário depois da data (`2024-01-16 09:12:40`, como nos extratos do Revolut) é ignorado e a linha mantém a data. O automático também lê anos com dois dígitos (`15/01/26`), mês e dia com um dígito (`1/5/2026`) e datas com o mês por extenso em inglês (`Jan 5, 2026`, `January 5, 2026`, `Sep. 5, 2026`)
 - **Inverter valores**: para bancos que exportam despesas como números positivos
 - **Colunas separadas de entrada/saída**: para exportações que dividem créditos e débitos em duas colunas
 - **Separadores de milhar**: lidos por coluna a partir de todos os seus valores, então `25,000` numa coluna que usa vírgula como separador significa vinte e cinco mil, e qualquer símbolo de moeda (`R$`, `$`, `€`, ...) é reconhecido
@@ -79,6 +82,6 @@ Linhas cuja data ou valor não podem ser lidos também são puladas, e arquivos 
 ## Dicas para Importar
 
 - **Comece com OFX** se o seu banco oferecer — esse formato tem a leitura mais confiável e inclui todos os campos necessários
-- **Use CSV** quando precisar limpar ou transformar os dados antes de importar (ex.: juntar colunas, corrigir datas)
+- **Use CSV ou XLSX** quando precisar limpar ou transformar os dados antes de importar (ex.: juntar colunas, corrigir datas)
 - **Importe por conta**: cada importação vai para uma única conta, então importe arquivos separadamente para cada conta bancária
 - Depois de importar, configure [regras](/pt-BR/docs/features/rules) para categorizar em lote as transações importadas
