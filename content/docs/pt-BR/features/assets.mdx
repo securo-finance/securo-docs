@@ -90,6 +90,8 @@ Se você conectar uma corretora ou conta de investimentos por meio da [Sincroniz
 
 Você ainda pode renomear uma carteira sincronizada, mover ativos sincronizados entre carteiras e excluir um ativo sincronizado. Se a importação de ativos estiver ligada nessa conexão, a próxima sincronização traz o ativo de volta; desligue a importação de ativos nas configurações da conexão para que ele continue excluído.
 
+Os [saldos reservados](/pt-BR/docs/features/accounts#conexões-bancárias) de uma conexão, como um cofrinho do Mercado Pago, também podem virar ativos. Ligue **Contar reservas como ativos** nas configurações da conexão: cada reserva vira um ativo sincronizado na carteira da conexão, avaliado pelo valor dela a cada sincronização, com histórico de valor próprio. A opção vem desligada porque a Pluggy não diz se o saldo do banco já inclui as reservas: ligue só se o saldo da conta não as incluir, senão o dinheiro conta duas vezes. Um ativo de reserva que você arquiva continua arquivado. Um que você exclui volta na próxima sincronização enquanto a opção estiver ligada; desligue-a para que ele continue excluído, o que também arquiva os ativos de reserva daquela conexão.
+
 ## O imóvel e os empréstimos sobre ele
 
 Um ativo imobiliário pode ter **empréstimos que usam ele como garantia**. Vincule uma [conta de empréstimo](/pt-BR/docs/features/loans) ao imóvel e o painel de detalhes lista cada empréstimo com sua dívida e o **patrimônio restante**: o valor do imóvel menos a dívida que pesa sobre ele. Um pagamento de financiamento registrado pode ser dividido entre juros e amortização em relação ao imóvel.

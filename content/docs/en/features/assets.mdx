@@ -90,6 +90,8 @@ If you connect a brokerage or investment account through [Bank Sync](/docs/featu
 
 You can still rename a synced wallet, move synced assets between wallets, and delete a synced asset. If asset import is on for that connection, the next sync brings it back; turn asset import off in the connection settings to keep it deleted.
 
+A connection's [reserved balances](/docs/features/accounts#bank-connections), such as a Mercado Pago cofrinho, can become assets too. Turn on **Count reserves as assets** in the connection's settings: each reserve becomes a synced asset in the connection's wallet, valued at its amount on every sync, with its own value history. It is off by default because Pluggy doesn't say whether a bank's balance already includes its reserves: turn it on only if the account balance leaves them out, or the money counts twice. A reserve asset you archive stays archived. One you delete comes back on the next sync while the switch is on; turn it off to keep it deleted, which also archives that connection's reserve assets.
+
 ## Property and the Loans Against It
 
 A Real Estate asset can have **loans secured against it**. Link a [loan account](/docs/features/loans) to the property and the asset's detail panel lists each loan with its debt and the **equity left**: the property's value minus the debt sitting on it. A recorded mortgage payment can be split into principal and interest against the property.

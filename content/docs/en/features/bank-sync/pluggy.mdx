@@ -48,6 +48,8 @@ PLUGGY_CLIENT_SECRET=your-client-secret-here
 
 Restart the backend after updating the environment. Securo automatically detects configured providers on startup and makes Pluggy available as a connection option.
 
+Open Finance banks authorize on their own page or app. In the Securo mobile app, Pluggy sends the person back to the app afterwards, to an address the server must allow in `PLUGGY_APP_OAUTH_REDIRECT_URIS` (comma-separated, exact match). Left unset, it allows the Securo app's own address, `com.usesecuro.securoapp://pluggy-oauth`; set but empty, every app address is refused. The web app doesn't use it and works the same either way. On Kubernetes, the chart value is `config.pluggyAppOauthRedirectUris`.
+
 ## 4. Connect Your Bank
 
 1. Go to the **Accounts** page and click **Connect Bank**

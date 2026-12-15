@@ -137,6 +137,8 @@ Three things differ from the backend, all of them deliberate:
 
 <Callout type="warn">
   The target port is the setting that is easiest to get wrong. `8080` is the container port. The `3000` in `docker-compose.prod.yml` is a *host* port that does not exist on Railway, and pointing the domain at it makes Railway's edge return **502 Bad Gateway on every path**, including `/`, even though the nginx logs look completely healthy.
+
+  nginx listens on the frontend's `PORT` variable, `8080` unless set. If the service has a `PORT` variable, point the target port at that value instead, or set `PORT=8080` on the frontend.
 </Callout>
 
 ```
