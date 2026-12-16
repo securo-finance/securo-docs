@@ -101,6 +101,8 @@ Quando o workspace tem a [leitura de documentos](/pt-BR/docs/features/agents#lei
 
 Uma compra parcelada pode ser registrada como uma só: informe o total, defina o **número de parcelas** (2 a 360) e a **frequência** (semanal, mensal, trimestral ou anual), e o Securo cria a série com cada parcela na sua data e o contador `3/12` na lista. Editar ou excluir uma delas pergunta até onde a mudança vai: **apenas esta**, **esta e as futuras** ou **todas as parcelas**.
 
+A primeira parcela fica com o status escolhido no diálogo e as demais começam pendentes. Numa conta sem conexão bancária, **Lançar todas as parcelas como efetivadas** já efetiva as parcelas futuras: cada uma passa a contar como efetivada quando a data dela chegar, sem precisar efetivar uma por uma, e até lá entra nos valores previstos, igual às pendentes. De outro jeito, nada as efetivaria. Contas conectadas não têm essa opção, porque a sincronização bancária efetiva cada parcela quando ela chega.
+
 ### Duplicando uma Transação
 
 Para registrar rapidamente uma transação semelhante, use **Duplicar** em uma linha existente. O Securo copia descrição, valor, conta, categoria e outros detalhes para uma nova transação, que você pode ajustar. Dados específicos da identidade, como divisões, não são copiados.
@@ -154,6 +156,8 @@ Quando alguém te devolve um dinheiro, ou uma loja estorna uma compra, vincule e
 
 - Pela despesa: abra a transação e use **Reembolsos e estornos** no diálogo, ou **Adicionar reembolsos…** no menu de contexto da linha. Um seletor sugere linhas de datas próximas e busca em todas as transações; defina quanto de cada uma vai para esta despesa
 - Pelo pagamento: **Vincular como reembolso de…** escolhe a transação que ele reembolsa
+
+Num cartão de crédito sincronizado, um estorno que o banco identifica como tal é vinculado sozinho à compra quando só uma compra bate com ele por inteiro (veja [Contas](/pt-BR/docs/features/accounts)).
 
 Funciona nos dois sentidos: uma entrada também pode ter estornos vinculados, desde que cada vínculo vá na direção oposta. Um pagamento pode ser dividido entre várias despesas, mas nunca vinculado por mais do que o seu valor. Cada vínculo sai do pagamento no mês e na categoria dele, e da despesa nos dela. Uma despesa reembolsada além do total conta o excedente como entrada na sua categoria.
 

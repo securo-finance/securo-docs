@@ -134,6 +134,8 @@ O cabeçalho só é lido depois de um proxy cujo endereço esteja em `TRUSTED_PR
 
 O nginx embutido resolve o backend pelo DNS da plataforma na inicialização, o que funciona igual em Docker, Podman e Kubernetes. Se a sua plataforma precisar de um resolvedor específico, defina `NGINX_RESOLVER` no serviço do frontend.
 
+Numa plataforma que põe cada serviço atrás de um endereço HTTPS próprio (um PaaS como a Render), outras três variáveis do frontend definem como o nginx escuta e chega ao backend. `PORT` é a porta em que o nginx escuta (`8080` por padrão). `PROXY_HOST` é o cabeçalho `Host` enviado nas requisições de `/api`; por padrão ele mantém o host do navegador, e num PaaS deve ser o hostname do próprio backend, senão a plataforma devolve a requisição para o frontend em loop (um 508). `PROXY_SSL_VERIFY` liga a verificação do certificado do backend quando o `BACKEND_URL` é `https` (`off` por padrão). Instalações com Docker Compose e Kubernetes não precisam de nenhuma delas.
+
 O nginx embutido também limita o tamanho do corpo de uma requisição a `30m`, o bastante para o maior upload que o backend aceita por padrão (25 MB para um arquivo da base de conhecimento dos agentes, 10 MB para anexos e documentos) mais a sobra do formulário. Se você aumentar `AGENTS_KNOWLEDGE_MAX_FILE_SIZE_MB`, `STORAGE_MAX_FILE_SIZE_MB` ou `DOCUMENT_AI_MAX_FILE_SIZE_MB`, aumente também `NGINX_CLIENT_MAX_BODY_SIZE` no serviço do frontend para cima disso, ou o nginx recusa os maiores uploads com um 413. Uma sincronização bancária manual, que na primeira vez depois de reconectar busca todo o histórico, tem até 5 minutos para passar por ele; depois disso, o app avisa que a sincronização ainda pode terminar em segundo plano.
 
 Se quem roda na frente é o **Traefik**, o serviço do frontend aceita os labels dele como opt-in: defina `TRAEFIK_ENABLE=true` e `TRAEFIK_NETWORK=<a rede em que o Traefik escuta>` (opcionalmente `TRAEFIK_RESOURCE_NAME`, único por implantação). Desligado por padrão, então configurações existentes ficam intactas.
@@ -187,7 +189,7 @@ Administradores veem o estado atual e podem reescrever o assunto e o corpo, em i
 
 ## Tipos de Anexo Aceitos
 
-Os anexos de transações e de cobranças aceitam `jpg, jpeg, png, webp, gif, heic, pdf, xml` por padrão. Imagens e PDFs abrem na prévia do app; qualquer outro tipo, XML incluído, é sempre entregue como download, então um arquivo nunca é exibido no próprio endereço do app. Quando alguém escolhe um arquivo de outro tipo, o erro lista os tipos que o seu servidor aceita.
+Os anexos de transações e de cobranças aceitam `jpg, jpeg, png, webp, gif, heic, pdf, xml, csv` por padrão. Imagens e PDFs abrem na prévia do app; qualquer outro tipo, XML e CSV incluídos, é sempre entregue como download, então um arquivo nunca é exibido no próprio endereço do app. Quando alguém escolhe um arquivo de outro tipo, o erro lista os tipos que o seu servidor aceita.
 
 Para mudar a lista, defina `STORAGE_ALLOWED_EXTENSIONS` com as extensões que você quer, separadas por vírgula. O backend lê a variável do próprio ambiente, e o `.env` sozinho não chega até ele: adicione a chave, sem valor, ao bloco compartilhado `x-backend-env` no topo do `docker-compose.prod.yml` (e do `docker-compose.yml`, se você usa), e defina o valor no `.env`:
 
@@ -397,6 +399,12 @@ A v0.22.0 reforça o `docker-compose.prod.yml`. Confira o seu `.env` **antes** d
 - **Os pagamentos de fatura são lidos a partir da próxima sincronização,** então a fatura aparece como paga quando a conexão sincroniza de novo; pagamentos de antes da atualização não são preenchidos (veja [Contas](/pt-BR/docs/features/accounts))
 - **O nginx incluído aceita requisições de até 30 MB** (antes eram 15 MB), e `NGINX_CLIENT_MAX_BODY_SIZE` no serviço do frontend muda esse limite (veja [Proxies e Limite de Requisições](#proxies-e-limite-de-requisições))
 - **Helm:** o backend, o worker, o beat e o servidor MCP são recriados em vez de atualizados aos poucos enquanto montam um volume `ReadWriteOnce`, então o Securo fica fora do ar até a migração terminar (veja [Migrações do Banco](/pt-BR/docs/deployment/kubernetes-prod#7-migrações-do-banco))
+
+### Atualizando para a v0.27.0
+
+- **A atualização roda as migrations 169 a 171.** As categorias ganham a opção **Receita**: um crédito numa categoria sem ela é dinheiro de volta e abate os gastos dela em vez de contar como receita, então receitas e despesas de meses passados podem mudar. A atualização liga a opção nas categorias de receita padrão e em toda categoria cujos créditos somam mais que os débitos; confira as suas em Categorias depois de atualizar (veja [Categorias Individuais](/pt-BR/docs/features/categories#categorias-individuais)). A migration 171 traz os [reajustes de empréstimo](/pt-BR/docs/features/loans#contratos-indexados)
+- **Lançamentos do Enable Banking guardados duas vezes** por sincronizações antigas, quando o banco reescreveu o texto ou lançou uma pré-autorização de cartão com outro texto, viram um só na próxima sincronização completa, que mantém a linha em que você mexeu (veja [Enable Banking](/pt-BR/docs/features/bank-sync/enable-banking))
+- **O nginx incluído escuta na variável `PORT` do frontend,** `8080` se não for definida, e lê `PROXY_HOST` e `PROXY_SSL_VERIFY` (veja [Proxies e Limite de Requisições](#proxies-e-limite-de-requisições)). Instalações com Compose e Kubernetes não mudam nada; no Railway, um serviço de frontend que já tem a variável `PORT` passa a escutar nela, então aponte a porta de destino para ela ou defina `PORT=8080` (veja [Railway](/pt-BR/docs/deployment/railway))
 
 ## Monitoramento
 

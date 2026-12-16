@@ -1,6 +1,6 @@
 ---
 title: Import
-description: Import bank statements and transaction history from OFX, CSV, QIF, and CAMT files.
+description: Import bank statements and transaction history from OFX, CSV, XLSX, QIF, and CAMT files.
 ---
 
 Securo's import feature lets you bring in transactions from bank statements and other financial software. This is the fastest way to populate your transaction history, especially when first setting up Securo or when you don't have bank sync enabled.
@@ -11,16 +11,19 @@ The Import page has two tabs: **Transactions**, for bank statements, and **Inves
 
 ## Supported Formats
 
-Securo accepts four file formats:
+Securo accepts five file formats:
 
 | Format | Description                                              |
 | ------ | -------------------------------------------------------- |
 | **OFX** | Open Financial Exchange, the most common bank export format |
 | **CSV** | Comma-separated values, flexible and works with any spreadsheet |
+| **XLSX** | An Excel workbook, read like a CSV without saving it as one first |
 | **QIF** | Quicken Interchange Format, used by Quicken and other tools |
 | **CAMT** | ISO 20022 bank statement format, used by European banks |
 
 Files don't have to be UTF-8: a CSV or QIF saved by Excel or an older bank system in Windows-1252 or Latin-1 is read with its accents intact.
+
+An **XLSX** file is read from its first worksheet that has data, visible sheets first. Title and account rows a bank puts above the table are skipped, so the import starts at the header row, and cells Excel stores as dates come in as dates. A cell formatted only as a time (`hh:mm`) is not read as a date. The column mapping, date format and amount options are the same as for a CSV.
 
 QIF files from Quicken read the dates it writes for 2000 to 2009 with a space-padded year (`3/ 1' 8` is 1 March 2008), so an old history comes in without a ten-year gap.
 
@@ -38,7 +41,7 @@ Real bank exports rarely match a fixed template, so CSV imports come with a **ma
 
 - **Payee** and **Notes**: bring the extra columns your bank exports instead of losing them
 - **Transaction ID**: never guessed, map it explicitly. It drives duplicate detection, so a wrong guess would silently drop rows
-- **Date format**: pick the format when your bank uses `15.01.2026` or other regional styles. On **Auto (detect)**, the order of slash dates is decided once for the whole file: if any date can only be month-first (`11/28/2026`) and none can only be day-first, every row is read month-first, so one file never mixes the two. A time after the date (`2024-01-16 09:12:40`, as in Revolut statements) is ignored and the row keeps its date
+- **Date format**: pick the format when your bank uses `15.01.2026` or other regional styles. On **Auto (detect)**, the order of slash dates is decided once for the whole file: if any date can only be month-first (`11/28/2026`) and none can only be day-first, every row is read month-first, so one file never mixes the two. A time after the date (`2024-01-16 09:12:40`, as in Revolut statements) is ignored and the row keeps its date. Auto also reads two-digit years (`15/01/26`), single-digit months and days (`1/5/2026`) and dates with the month in words (`Jan 5, 2026`, `January 5, 2026`, `Sep. 5, 2026`)
 - **Flip amounts**: for banks that export expenses as positive numbers
 - **Separate inflow/outflow columns**: for exports that split credits and debits into two columns
 - **Thousands separators**: read per column from all of its values, so `25,000` in a column that uses comma separators means twenty-five thousand, and any currency symbol (`R$`, `$`, `€`, ...) parses
@@ -79,6 +82,6 @@ Rows whose date or amount cannot be read are skipped too, and CSV, QIF and CAMT 
 ## Tips for Importing
 
 - **Start with OFX** if your bank supports it, this format has the most reliable parsing and includes all necessary fields
-- **Use CSV** when you need to clean up or transform data before importing (e.g., combining columns, fixing dates)
+- **Use CSV or XLSX** when you need to clean up or transform data before importing (e.g., combining columns, fixing dates)
 - **Import by account**: each import goes into a single account, so import files separately for each bank account
 - After importing, set up [rules](/docs/features/rules) to auto-categorize the imported transactions in bulk

@@ -48,6 +48,8 @@ PLUGGY_CLIENT_SECRET=seu-client-secret-aqui
 
 Reinicie o backend depois de atualizar o ambiente. O Securo detecta os provedores configurados automaticamente na inicialização e deixa a Pluggy disponível como opção de conexão.
 
+Os bancos do Open Finance autorizam na própria página ou app. No app do Securo para celular, a Pluggy devolve a pessoa ao app depois disso, num endereço que o servidor precisa permitir em `PLUGGY_APP_OAUTH_REDIRECT_URIS` (separados por vírgula, comparados exatamente). Sem a variável, fica permitido o endereço do próprio app do Securo, `com.usesecuro.securoapp://pluggy-oauth`; definida e vazia, todo endereço de app é recusado. O app web não usa essa variável e funciona igual nos dois casos. No Kubernetes, o valor do chart é `config.pluggyAppOauthRedirectUris`.
+
 ## 4. Conecte o seu Banco
 
 1. Vá para a página **Contas** e clique em **Conectar Banco**

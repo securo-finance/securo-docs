@@ -21,7 +21,8 @@ When a transaction is added (manually, via import, or through bank sync), Securo
 
 A condition targets a transaction field and compares it with an operator:
 
-- **Fields**: Description, Imported payee (the counterparty exactly as the bank sent it), Notes, Amount, Type (income/expense), Status (posted or pending), Account, Payee, Date, Provider category
+- **Fields**: Description, Imported payee (the counterparty exactly as the bank sent it), Notes, Amount, Type (income/expense), Status (posted or pending), Account, Payee, Date, Provider category, Category, Category group
+- **Category** and **Category group** take equals or does not equal. A transaction split across categories matches on any of its lines, and a category group matches any category inside it. On an import, a category the file already carries counts for these conditions. Deleting a category and moving its entries to another one also moves these conditions to the category its transactions go to; a category group stays undeletable while a rule still names it
 - **Provider category** is the category the bank sync provider attached to the transaction, read from what it sent. Only providers that report one fill it (Pluggy today, not plugin connections), so it never matches manual or imported rows. It takes the text operators only. The provider sends its own label, untranslated, so the rule editor suggests the labels your workspace has already received, and the transaction dialog shows the one each synced row carries
 - **Text operators**: contains, does not contain, starts with, ends with, equals, does not equal, and regex for complex patterns (e.g., `description regex "SALARY|PAYROLL|DIRECT DEPOSIT"`). Text matching is case-insensitive and accent-insensitive.
 - **Amount and date operators**: equals, greater than, greater or equal, less than, less or equal

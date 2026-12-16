@@ -59,7 +59,9 @@ For market-priced holdings, the transactions are the source of truth: record eac
 - Your **weighted-average price** and **cost basis**
 - The **realized gain** from sales, kept separate from unrealized gains
 
-Editing a past entry (including its date) recomputes everything in the new order, so a correction never leaves stale numbers behind. Holdings you price yourself and positions you have already closed report their return too, in currency and percent.
+Editing a past entry (including its date) recomputes everything in the new order, so a correction never leaves stale numbers behind. Holdings you price yourself and positions you have already closed report their return too, in currency and percent. The holdings table shows each open position's **Total return**: the unrealized gain on the units you still hold plus the realized gain from any partial sale, over everything those units cost. When part of a holding was sold, the unrealized share appears below it as **Unrealized**.
+
+Click a column header in the holdings table, or in the table of closed positions, to sort by it: the first click picks a direction, the second reverses it and the third goes back to your own order. The choice is kept in the browser. Rows with no value for the column stay at the bottom, and money columns group by currency (your primary one first) before ordering the amounts.
 
 ### Stock Splits
 
@@ -75,6 +77,12 @@ Every asset keeps a **value history**. For manual assets, use the **+ Add Value*
 
 Growth-rule and market-price assets build their history automatically.
 
+### Filling In Values From Market History
+
+A holding valued from its trades whose first purchase is older than its first stored value has no values for the days in between, so its chart and the portfolio's performance stay flat until it was added. Its detail panel then says **No values before** that date and offers **Fill in from market history**, and the Performance tab counts such holdings with a **Fill them in** button for all of them at once. A market-priced holding uses its own ticker; a synced holding gets a symbol search with the closest match preselected.
+
+Each missing day gets the symbol's closing price times the units held that day, and the values are marked **Market history**. Nothing is stored unless the symbol is quoted in the holding's currency and its prices agree with the holding's own (its first value and the prices of its trades), and a split the market reports must be recorded on the holding first. A value reported for a day always wins over a filled one. **Remove filled-in values** deletes them again and the chart goes back to the trade prices for those days. The fill reads the same Yahoo Finance quotes as the symbol search and only runs when you click it.
+
 ## Synced Assets
 
 If you connect a brokerage or investment account through [Bank Sync](/docs/features/bank-sync), your holdings are imported automatically as assets. Synced assets:
@@ -89,6 +97,8 @@ If you connect a brokerage or investment account through [Bank Sync](/docs/featu
 - Are archived when the provider stops sending them, with that day as the sale date unless one is already set. They leave the current totals, but the months you held them stay in the portfolio chart and in net worth. Restoring the asset clears the date the sync set
 
 You can still rename a synced wallet, move synced assets between wallets, and delete a synced asset. If asset import is on for that connection, the next sync brings it back; turn asset import off in the connection settings to keep it deleted.
+
+A connection's [reserved balances](/docs/features/accounts#bank-connections), such as a Mercado Pago cofrinho, can become assets too. Turn on **Count reserves as assets** in the connection's settings: each reserve becomes a synced asset in the connection's wallet, valued at its amount on every sync, with its own value history. It is off by default because Pluggy doesn't say whether a bank's balance already includes its reserves: turn it on only if the account balance leaves them out, or the money counts twice. A reserve asset you archive stays archived. One you delete comes back on the next sync while the switch is on; turn it off to keep it deleted, which also archives that connection's reserve assets.
 
 ## Property and the Loans Against It
 
@@ -115,7 +125,7 @@ The **Performance** tab on the Assets page shows how your investments did over a
 - **Return method**: switch between **Time-weighted** and **Money-weighted**. The money-weighted return (IRR) is the single rate at which what you held, plus what you put in and less what you took out, grows into what the holdings are worth now, compounded over the time your money was invested. Here timing counts: money added before a rise raises it, money added before a fall lowers it. Each benchmark is measured the same way, as if the same amounts had gone into or out of it on the same days. The choice is remembered with the period and the scope, and dragging across the chart works under both methods
 - **Risk**: under the time-weighted return, a table beside the chart shows, for your portfolio and each benchmark, the **annualized return**, the **volatility**, the **max drawdown** (the deepest fall from an earlier peak) and the **Sharpe**, **Sortino** and **Calmar** ratios, all measured over the same window. The window starts on the first date your holdings have real valuations, and the table says from when to when it was observed, how many returns it counts and, when the valuations start after the period you picked, that they limited the window. The annualized return, and the Calmar ratio built on it, show only once the window spans a full year (365 days), compounded over the calendar days that passed. Sharpe, Sortino and Calmar need at least 60 returns, and a ratio that can't be worked out shows no value instead of a zero. The money-weighted method has no risk table, since an IRR is a single rate, not a series of returns
 
-Past values on this tab can differ from the dashboard. Synced holdings are measured on the gross value the provider reports, before income tax, and once their trades are imported their history is rebuilt from them; the dashboard keeps the balances the bank reported on each date.
+Past values on this tab can differ from the dashboard. Synced holdings are measured on the gross value the provider reports, before income tax, and once their trades are imported their history is rebuilt from them; the dashboard keeps the balances the bank reported on each date. When your holdings' valuations start after the beginning of the period you picked, a note under the return says from which date they are observed, since the portfolio's earlier values may be incomplete.
 
 For connected investments, the workspace owner can turn on **Import trades**. From the next sync on, Securo fetches the purchase and redemption history of the holdings whose stored trades don't add up to the units the provider reports, so returns follow each trade exactly. It adds requests to your bank connections. Holdings whose trades couldn't be imported are listed with the reason (**Incomplete history** or **No history from the bank**), their returns are estimated from the values the bank reports, and **Try again** asks for them once more. Trades a connection imported are read-only: its sync keeps them up to date.
 

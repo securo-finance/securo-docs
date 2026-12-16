@@ -137,6 +137,8 @@ Três coisas diferem do backend, todas propositais:
 
 <Callout type="warn">
   A porta alvo é a configuração mais fácil de errar. `8080` é a porta do contêiner. O `3000` do `docker-compose.prod.yml` é uma porta de *host*, que não existe na Railway, e apontar o domínio para ela faz a borda da Railway retornar **502 Bad Gateway em todos os caminhos**, inclusive em `/`, mesmo com os logs do nginx parecendo perfeitamente saudáveis.
+
+  O nginx escuta na variável `PORT` do frontend, `8080` se ela não estiver definida. Se o serviço tiver uma variável `PORT`, aponte a porta alvo para esse valor, ou defina `PORT=8080` no frontend.
 </Callout>
 
 ```

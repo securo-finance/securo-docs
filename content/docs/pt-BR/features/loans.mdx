@@ -21,6 +21,15 @@ Abra as configurações da conta e preencha os **Dados do contrato** (opcionais,
 | **Prazo (meses)** | Quantas parcelas o contrato prevê |
 | **Primeira parcela** | A data da primeira parcela |
 | **Sistema de amortização** | **Parcela fixa (Price)**, o sistema mais comum no Brasil, ou **Amortização constante (SAC)**, em que a amortização é fixa e a parcela cai ao longo do tempo |
+| **Reajustes** | Opcional, para um contrato corrigido por um índice de inflação (IPCA, IGP-M, CPI…): a data e o percentual de cada reajuste. Veja [Contratos indexados](#contratos-indexados) |
+
+## Contratos indexados
+
+Um empréstimo corrigido por um índice de inflação reajusta o saldo e a parcela uma vez por ano. Um cronograma montado só com os dados originais mostra a parcela original e dá como atrasado um empréstimo que pagou todas as parcelas.
+
+Em **Reajustes (opcional)**, nos dados do contrato, clique em **Adicionar reajuste** para cada correção que o credor aplicou, com a data e o percentual (negativo, numa deflação). A partir dessa data, o cronograma muda o saldo e a parcela (Price) ou a amortização fixa (SAC) nesse percentual, e a projeção de quitação usa a parcela em vigor. Em **Ver cronograma**, um selo como **+4,58%** marca a parcela a partir da qual o reajuste valeu.
+
+O card do empréstimo compara a dívida com os reajustes em vigor hoje, então os dias entre um reajuste e o vencimento seguinte não aparecem como atraso. Cada linha precisa da data e do percentual, dois reajustes não podem cair na mesma data e o percentual aceita no máximo seis casas decimais: o diálogo aponta a linha com problema antes de salvar.
 
 ## O card do contrato
 

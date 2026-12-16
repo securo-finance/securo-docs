@@ -59,7 +59,9 @@ Para posições com preço de mercado, as transações são a fonte da verdade: 
 - Seu **preço médio** ponderado e **custo de aquisição**
 - O **ganho realizado** nas vendas, separado dos ganhos não realizados
 
-Editar um lançamento antigo (inclusive a data) recalcula tudo na nova ordem, então uma correção nunca deixa números defasados para trás. Posições que você mesmo precifica e posições já encerradas também informam o retorno, em moeda e em percentual.
+Editar um lançamento antigo (inclusive a data) recalcula tudo na nova ordem, então uma correção nunca deixa números defasados para trás. Posições que você mesmo precifica e posições já encerradas também informam o retorno, em moeda e em percentual. A tabela de posições mostra o **Retorno total** de cada posição aberta: o ganho não realizado das unidades que você ainda tem mais o ganho realizado de uma venda parcial, sobre tudo o que essas unidades custaram. Quando parte da posição foi vendida, a parcela não realizada aparece embaixo como **Não realizado**.
+
+Clique no cabeçalho de uma coluna da tabela de posições, ou da tabela de posições encerradas, para ordenar por ela: o primeiro clique escolhe a direção, o segundo inverte e o terceiro volta à sua ordem. A escolha fica guardada no navegador. Linhas sem valor na coluna ficam no fim, e as colunas de dinheiro agrupam por moeda (a principal primeiro) antes de ordenar os valores.
 
 ### Desdobramentos
 
@@ -75,6 +77,12 @@ Cada ativo guarda um **histórico de valor**. Para ativos manuais, use o formul�
 
 Ativos com regra de crescimento e com preço de mercado constroem o histórico automaticamente.
 
+### Preenchendo valores com o histórico de mercado
+
+Uma posição avaliada pelas próprias negociações cuja primeira compra é anterior ao primeiro valor guardado fica sem valores nos dias entre uma coisa e outra, então o gráfico dela e a performance da carteira ficam estáveis até a data em que ela foi adicionada. O painel de detalhes mostra **Sem valores antes de** essa data e oferece **Preencher com o histórico de mercado**, e a aba Performance conta essas posições com um botão **Preencher** para todas de uma vez. Uma posição com preço de mercado usa o próprio ticker; uma posição sincronizada ganha uma busca de símbolo com o resultado mais próximo já escolhido.
+
+Cada dia que falta recebe o preço de fechamento do símbolo vezes as unidades daquele dia, e esses valores aparecem como **Histórico de mercado**. Nada é salvo se o símbolo não for cotado na moeda da posição ou se os preços dele não baterem com os da própria posição (o primeiro valor e os preços das negociações), e um desdobramento que o mercado registra precisa estar lançado na posição antes. Um valor informado para um dia sempre vale mais que um preenchido. **Remover valores preenchidos** apaga esses valores e o gráfico volta aos preços das negociações nesses dias. O preenchimento usa as mesmas cotações do Yahoo Finance da busca de símbolos e só roda quando você clica.
+
 ## Ativos Sincronizados
 
 Se você conectar uma corretora ou conta de investimentos por meio da [Sincronização Bancária](/pt-BR/docs/features/bank-sync), suas posições são importadas automaticamente como ativos. Ativos sincronizados:
@@ -89,6 +97,8 @@ Se você conectar uma corretora ou conta de investimentos por meio da [Sincroniz
 - São arquivados quando o provedor deixa de enviá-los, com esse dia como data de venda, a não ser que já haja uma. Eles saem dos totais atuais, mas os meses em que você os teve continuam no gráfico do portfólio e no patrimônio líquido. Restaurar o ativo apaga a data que a sincronização definiu
 
 Você ainda pode renomear uma carteira sincronizada, mover ativos sincronizados entre carteiras e excluir um ativo sincronizado. Se a importação de ativos estiver ligada nessa conexão, a próxima sincronização traz o ativo de volta; desligue a importação de ativos nas configurações da conexão para que ele continue excluído.
+
+Os [saldos reservados](/pt-BR/docs/features/accounts#conexões-bancárias) de uma conexão, como um cofrinho do Mercado Pago, também podem virar ativos. Ligue **Contar reservas como ativos** nas configurações da conexão: cada reserva vira um ativo sincronizado na carteira da conexão, avaliado pelo valor dela a cada sincronização, com histórico de valor próprio. A opção vem desligada porque a Pluggy não diz se o saldo do banco já inclui as reservas: ligue só se o saldo da conta não as incluir, senão o dinheiro conta duas vezes. Um ativo de reserva que você arquiva continua arquivado. Um que você exclui volta na próxima sincronização enquanto a opção estiver ligada; desligue-a para que ele continue excluído, o que também arquiva os ativos de reserva daquela conexão.
 
 ## O imóvel e os empréstimos sobre ele
 
@@ -115,7 +125,7 @@ A aba **Performance** da página de Ativos mostra como os seus investimentos for
 - **Método de cálculo**: alterne entre **Ponderado pelo tempo** e **Ponderado pelo dinheiro**. A rentabilidade ponderada pelo dinheiro (TIR) é a taxa única com que o que você tinha, mais os aportes e menos os resgates, chega ao valor atual dos investimentos, composta pelo tempo em que o dinheiro ficou investido. Aqui o momento conta: aportar antes de uma alta aumenta o resultado, e antes de uma queda o reduz. Cada índice é medido da mesma forma, como se os mesmos valores tivessem entrado ou saído dele nos mesmos dias. A escolha fica guardada junto com o período e o escopo, e arrastar sobre o gráfico funciona nos dois métodos
 - **Risco**: no método ponderado pelo tempo, uma tabela ao lado do gráfico mostra, para a sua carteira e para cada índice, o **retorno anualizado**, a **volatilidade**, a **queda máxima** (a maior queda a partir de um pico anterior) e os índices **Sharpe**, **Sortino** e **Calmar**, todos medidos na mesma janela. A janela começa na primeira data em que os seus investimentos têm avaliações reais, e a tabela diz de quando a quando observou, quantos retornos conta e, quando as avaliações começam depois do período escolhido, que foram elas que limitaram a janela. O retorno anualizado, e o índice Calmar que depende dele, só aparecem quando a janela cobre um ano inteiro (365 dias), compostos pelos dias corridos. Sharpe, Sortino e Calmar exigem ao menos 60 retornos, e um índice que não dá para calcular fica sem valor em vez de aparecer como zero. O método ponderado pelo dinheiro não tem tabela de risco, porque a TIR é uma taxa única, não uma série de retornos
 
-Os valores passados nessa aba podem ser diferentes dos do painel. Os ativos sincronizados são medidos pelo valor bruto que o provedor informa, antes do imposto de renda, e depois que as operações deles são importadas o histórico é refeito a partir delas; o painel mantém os saldos que o banco informou em cada data.
+Os valores passados nessa aba podem ser diferentes dos do painel. Os ativos sincronizados são medidos pelo valor bruto que o provedor informa, antes do imposto de renda, e depois que as operações deles são importadas o histórico é refeito a partir delas; o painel mantém os saldos que o banco informou em cada data. Quando as avaliações dos seus investimentos começam depois do início do período escolhido, um aviso abaixo do retorno diz a partir de que data elas existem, porque os valores anteriores da carteira podem estar incompletos.
 
 Nos investimentos conectados, o dono do workspace pode ligar **Importar operações**. A partir da próxima sincronização, o Securo busca o histórico de compras e resgates dos ativos cujas operações guardadas não somam as cotas que o provedor informa, para o retorno acompanhar cada operação com exatidão. Isso acrescenta requisições às suas conexões bancárias. Os ativos cujas operações não puderam ser importadas aparecem listados com o motivo (**Histórico incompleto** ou **Sem histórico do banco**), o retorno deles é estimado pelos valores que o banco informa, e **Tentar novamente** pede essas operações outra vez. As operações que uma conexão importou são só leitura: a sincronização dela as mantém em dia.
 
