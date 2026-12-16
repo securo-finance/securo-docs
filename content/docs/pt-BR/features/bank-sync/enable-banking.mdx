@@ -90,6 +90,8 @@ A primeira sincronização, logo depois da autorização, pede ao banco o **maio
 
 Cada transação recebe a data em que aconteceu quando o banco envia essa data. Alguns bancos mandam só as datas de lançamento e de valor; aí o Securo usa a mais antiga das duas, e uma compra no cartão feita num fim de semana fica no próprio dia em vez de passar para o dia útil seguinte. Uma data de valor posterior à de lançamento (juros da fatura do cartão, um crédito com data futura) fica com a data de lançamento. As transações sincronizadas antes disso mantêm a data e não são importadas de novo.
 
+Alguns bancos listam de novo um lançamento já efetivado com o texto reescrito, ou lançam uma pré-autorização de cartão com um texto que pouco tem a ver com o dela, sem uma referência que ligue os dois. Numa sincronização completa, o Securo junta esses lançamentos por conta, valor, moeda, sentido, data e quantas palavras os textos têm em comum, e fica com uma linha só; uma pré-autorização que não cita ninguém só é juntada quando é a única candidata. Lançamentos que sincronizações antigas já guardaram duas vezes são juntados do mesmo jeito, mantendo a linha que você editou.
+
 ## Reconectando
 
 Consentimentos PSD2 têm tempo de vida fixo — em geral cerca de 6 meses, dependendo do banco. Quando um consentimento expira, o status da conexão vira **expirada** e a página de Contas mostra um botão **Reconectar**.

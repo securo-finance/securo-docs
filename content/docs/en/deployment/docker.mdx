@@ -400,6 +400,12 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **The bundled nginx accepts request bodies up to 30 MB** (15 MB before), and `NGINX_CLIENT_MAX_BODY_SIZE` on the frontend service changes it (see [Proxies and Rate Limiting](#proxies-and-rate-limiting))
 - **Helm:** the backend, worker, beat and MCP server are recreated instead of rolled while they mount a `ReadWriteOnce` volume, so Securo is down until the migration finishes (see [Database Migrations](/docs/deployment/kubernetes-prod#7-database-migrations))
 
+### Updating to v0.27.0
+
+- **The update runs migrations 169 to 171.** Categories gain an **Income** flag: a credit in a category without it is money back and reduces that category's spending instead of counting as income, so income and expenses of past months may change. The upgrade turns the flag on for the default income categories and for every category whose credits add up to more than its debits; check yours in Categories after updating (see [Individual Categories](/docs/features/categories#individual-categories)). Migration 171 adds [loan readjustments](/docs/features/loans#indexed-contracts)
+- **Enable Banking entries stored twice** by earlier syncs, when a bank reworded an entry or booked a card hold under another text, are folded into one on the next complete sync, keeping the row you worked on (see [Enable Banking](/docs/features/bank-sync/enable-banking))
+- **The bundled nginx listens on the frontend's `PORT` variable,** `8080` unless set, and reads `PROXY_HOST` and `PROXY_SSL_VERIFY` (see [Proxies and Rate Limiting](#proxies-and-rate-limiting)). Compose and Kubernetes installs need no change; on Railway, a frontend service that already has a `PORT` variable now listens on it, so point its target port there or set `PORT=8080` (see [Railway](/docs/deployment/railway))
+
 ## Monitoring
 
 Check logs for any issues:

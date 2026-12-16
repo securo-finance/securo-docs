@@ -61,6 +61,8 @@ Para posições com preço de mercado, as transações são a fonte da verdade: 
 
 Editar um lançamento antigo (inclusive a data) recalcula tudo na nova ordem, então uma correção nunca deixa números defasados para trás. Posições que você mesmo precifica e posições já encerradas também informam o retorno, em moeda e em percentual. A tabela de posições mostra o **Retorno total** de cada posição aberta: o ganho não realizado das unidades que você ainda tem mais o ganho realizado de uma venda parcial, sobre tudo o que essas unidades custaram. Quando parte da posição foi vendida, a parcela não realizada aparece embaixo como **Não realizado**.
 
+Clique no cabeçalho de uma coluna da tabela de posições, ou da tabela de posições encerradas, para ordenar por ela: o primeiro clique escolhe a direção, o segundo inverte e o terceiro volta à sua ordem. A escolha fica guardada no navegador. Linhas sem valor na coluna ficam no fim, e as colunas de dinheiro agrupam por moeda (a principal primeiro) antes de ordenar os valores.
+
 ### Desdobramentos
 
 Quando uma ação passa por desdobramento (ou grupamento), registre um **desdobramento** no mesmo livro em vez de editar as ordens antigas. Ele é escrito como cotas antigas → cotas novas: um desdobramento de 1 para 100 é 1 → 100, um grupamento de 10 para 1 é 10 → 1. Use como data o primeiro dia em que o papel negocia no novo preço. O Securo reajusta a quantidade em carteira e o preço médio a partir dessa data, então o custo de aquisição não muda. Desdobramentos estão disponíveis para posições com preço de mercado sem conexão bancária, não podem ter data no futuro, e um desdobramento ou uma compra de que uma venda posterior depende não pode ser excluído.
@@ -74,6 +76,12 @@ Em vez de digitar cada ordem, vá em **Importar → Investimentos** e envie o CS
 Cada ativo guarda um **histórico de valor**. Para ativos manuais, use o formulário **+ Adicionar Valor** para registrar um novo valor com data. Cada entrada mostra a variação em relação à anterior, com cor verde para ganhos e vermelha para perdas. Quando um ativo tem dois ou mais valores, um gráfico de tendência aparece no painel de detalhes.
 
 Ativos com regra de crescimento e com preço de mercado constroem o histórico automaticamente.
+
+### Preenchendo valores com o histórico de mercado
+
+Uma posição avaliada pelas próprias negociações cuja primeira compra é anterior ao primeiro valor guardado fica sem valores nos dias entre uma coisa e outra, então o gráfico dela e a performance da carteira ficam estáveis até a data em que ela foi adicionada. O painel de detalhes mostra **Sem valores antes de** essa data e oferece **Preencher com o histórico de mercado**, e a aba Performance conta essas posições com um botão **Preencher** para todas de uma vez. Uma posição com preço de mercado usa o próprio ticker; uma posição sincronizada ganha uma busca de símbolo com o resultado mais próximo já escolhido.
+
+Cada dia que falta recebe o preço de fechamento do símbolo vezes as unidades daquele dia, e esses valores aparecem como **Histórico de mercado**. Nada é salvo se o símbolo não for cotado na moeda da posição ou se os preços dele não baterem com os da própria posição (o primeiro valor e os preços das negociações), e um desdobramento que o mercado registra precisa estar lançado na posição antes. Um valor informado para um dia sempre vale mais que um preenchido. **Remover valores preenchidos** apaga esses valores e o gráfico volta aos preços das negociações nesses dias. O preenchimento usa as mesmas cotações do Yahoo Finance da busca de símbolos e só roda quando você clica.
 
 ## Ativos Sincronizados
 

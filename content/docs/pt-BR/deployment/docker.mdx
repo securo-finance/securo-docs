@@ -400,6 +400,12 @@ A v0.22.0 reforça o `docker-compose.prod.yml`. Confira o seu `.env` **antes** d
 - **O nginx incluído aceita requisições de até 30 MB** (antes eram 15 MB), e `NGINX_CLIENT_MAX_BODY_SIZE` no serviço do frontend muda esse limite (veja [Proxies e Limite de Requisições](#proxies-e-limite-de-requisições))
 - **Helm:** o backend, o worker, o beat e o servidor MCP são recriados em vez de atualizados aos poucos enquanto montam um volume `ReadWriteOnce`, então o Securo fica fora do ar até a migração terminar (veja [Migrações do Banco](/pt-BR/docs/deployment/kubernetes-prod#7-migrações-do-banco))
 
+### Atualizando para a v0.27.0
+
+- **A atualização roda as migrations 169 a 171.** As categorias ganham a opção **Receita**: um crédito numa categoria sem ela é dinheiro de volta e abate os gastos dela em vez de contar como receita, então receitas e despesas de meses passados podem mudar. A atualização liga a opção nas categorias de receita padrão e em toda categoria cujos créditos somam mais que os débitos; confira as suas em Categorias depois de atualizar (veja [Categorias Individuais](/pt-BR/docs/features/categories#categorias-individuais)). A migration 171 traz os [reajustes de empréstimo](/pt-BR/docs/features/loans#contratos-indexados)
+- **Lançamentos do Enable Banking guardados duas vezes** por sincronizações antigas, quando o banco reescreveu o texto ou lançou uma pré-autorização de cartão com outro texto, viram um só na próxima sincronização completa, que mantém a linha em que você mexeu (veja [Enable Banking](/pt-BR/docs/features/bank-sync/enable-banking))
+- **O nginx incluído escuta na variável `PORT` do frontend,** `8080` se não for definida, e lê `PROXY_HOST` e `PROXY_SSL_VERIFY` (veja [Proxies e Limite de Requisições](#proxies-e-limite-de-requisições)). Instalações com Compose e Kubernetes não mudam nada; no Railway, um serviço de frontend que já tem a variável `PORT` passa a escutar nela, então aponte a porta de destino para ela ou defina `PORT=8080` (veja [Railway](/pt-BR/docs/deployment/railway))
+
 ## Monitoramento
 
 Verifique os logs em busca de problemas:

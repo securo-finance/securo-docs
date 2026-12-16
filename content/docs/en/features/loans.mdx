@@ -21,6 +21,15 @@ Open the account's settings and fill in **Contract terms** (optional, but everyt
 | **Term (months)** | How many installments the contract runs |
 | **First payment** | The date of the first installment |
 | **Amortization** | **Fixed payment (Price)**, the flat-installment system most common in Brazil, or **Fixed principal (SAC)**, where the principal is constant and the payment falls over time |
+| **Readjustments** | Optional, for a contract indexed to inflation (IPCA, IGP-M, CPI…): the date and percent of each correction. See [Indexed contracts](#indexed-contracts) |
+
+## Indexed Contracts
+
+A loan indexed to inflation corrects its balance and its payment once a year, so a schedule built from the original terms alone shows the original payment and reads a loan that kept every payment as behind.
+
+Under **Readjustments (optional)** in the contract terms, click **Add readjustment** for each correction the lender applied, with its date and percent (a negative percent for a deflation). From that date the schedule moves the balance and the payment (Price) or the fixed principal (SAC) by that percent, and the payoff projection uses the payment in force. In **Show schedule**, a badge such as **+4.58%** marks the installment where a readjustment took effect.
+
+The loan card compares the debt with the readjustments in force today, so the days between a correction and the next due date don't read as behind. Each row needs both a date and a percent, two readjustments can't share a date, and a percent takes at most six decimals: the dialog points at the row at fault before saving.
 
 ## The Loan Contract Card
 

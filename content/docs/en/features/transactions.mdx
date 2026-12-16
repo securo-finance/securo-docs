@@ -101,7 +101,7 @@ When the workspace has [document reading](/docs/features/agents#document-reading
 
 A purchase paid in installments can be recorded as one: enter the total, set the **number of installments** (2 to 360) and the **frequency** (weekly, monthly, quarterly or yearly), and Securo creates the series with each charge on its date and the `3/12` counter in the list. Editing or deleting one of them asks how far the change should go: **this one**, **this and future**, or **all installments**.
 
-The first installment takes the status you pick in the dialog and the rest start as pending. On an account with no bank connection, **Mark all installments as posted** posts the future installments too, so they count in reports from the start; nothing would ever settle them otherwise. Connected accounts don't offer it, since the bank sync settles each installment when it arrives.
+The first installment takes the status you pick in the dialog and the rest start as pending. On an account with no bank connection, **Mark all installments as posted** posts the future installments too: each one counts as posted once its date arrives, with no need to post them one by one, and until then it counts toward projected amounts, like a pending one. Nothing would ever settle them otherwise. Connected accounts don't offer it, since the bank sync settles each installment when it arrives.
 
 ### Duplicating a Transaction
 

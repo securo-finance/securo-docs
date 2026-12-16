@@ -90,6 +90,8 @@ The first sync, right after you authorize, asks the bank for the **longest histo
 
 Each transaction is dated by the day it happened when the bank sends that date. Some banks send only the booking and value dates; then Securo uses the earlier of the two, so a card purchase made on a weekend keeps its own day instead of moving to the next working day. A value date later than the booking date (card statement interest, a forward-dated credit) keeps the booking date. Transactions synced before this keep their date and are not imported twice.
 
+Some banks list a booked entry again under reworded text, or book a card hold under a text that shares little with the hold's, without a reference to tie the two. On a complete sync Securo pairs such entries by account, amount, currency, direction, date and how many words their texts share, and keeps one row; a hold that names nobody is paired only when it is the only candidate. Entries earlier syncs already stored twice are folded the same way, keeping the row you edited.
+
 ## Reconnecting
 
 PSD2 consents have a fixed lifetime — typically around 6 months, depending on the bank. When a consent expires, the connection's status flips to **expired** and the Accounts page shows a "Reconnect" button.

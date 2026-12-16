@@ -61,6 +61,8 @@ For market-priced holdings, the transactions are the source of truth: record eac
 
 Editing a past entry (including its date) recomputes everything in the new order, so a correction never leaves stale numbers behind. Holdings you price yourself and positions you have already closed report their return too, in currency and percent. The holdings table shows each open position's **Total return**: the unrealized gain on the units you still hold plus the realized gain from any partial sale, over everything those units cost. When part of a holding was sold, the unrealized share appears below it as **Unrealized**.
 
+Click a column header in the holdings table, or in the table of closed positions, to sort by it: the first click picks a direction, the second reverses it and the third goes back to your own order. The choice is kept in the browser. Rows with no value for the column stay at the bottom, and money columns group by currency (your primary one first) before ordering the amounts.
+
 ### Stock Splits
 
 When a stock splits, record a **split** in the same ledger instead of editing past orders. A split is written as old units → new units: a 100-for-1 split is 1 → 100, a 1-for-10 reverse split is 10 → 1. Date it on the first day the holding trades at the new price. Securo rescales the units held and the average price from that date on, so the cost basis stays the same. Splits are available for market-priced holdings without a bank connection, can't be dated in the future, and a split or a buy that a later sale depends on can't be deleted.
@@ -74,6 +76,12 @@ Instead of typing each order, go to **Import → Investments** and upload your b
 Every asset keeps a **value history**. For manual assets, use the **+ Add Value** form to record a new value with a date. Each entry shows the change from the previous one, color-coded green for gains and red for losses. Once an asset has two or more values, a trend chart appears in its detail panel.
 
 Growth-rule and market-price assets build their history automatically.
+
+### Filling In Values From Market History
+
+A holding valued from its trades whose first purchase is older than its first stored value has no values for the days in between, so its chart and the portfolio's performance stay flat until it was added. Its detail panel then says **No values before** that date and offers **Fill in from market history**, and the Performance tab counts such holdings with a **Fill them in** button for all of them at once. A market-priced holding uses its own ticker; a synced holding gets a symbol search with the closest match preselected.
+
+Each missing day gets the symbol's closing price times the units held that day, and the values are marked **Market history**. Nothing is stored unless the symbol is quoted in the holding's currency and its prices agree with the holding's own (its first value and the prices of its trades), and a split the market reports must be recorded on the holding first. A value reported for a day always wins over a filled one. **Remove filled-in values** deletes them again and the chart goes back to the trade prices for those days. The fill reads the same Yahoo Finance quotes as the symbol search and only runs when you click it.
 
 ## Synced Assets
 
