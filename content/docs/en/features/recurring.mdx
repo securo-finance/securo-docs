@@ -14,7 +14,7 @@ A recurring transaction is a template that defines:
 - **Description**: What the payment is for (e.g., "Spotify", "Netflix USD")
 - **Amount**: The transaction value, including currency
 - **Category**: one category, or a [split across several](#split-recurring-bills)
-- **Frequency**: How often it repeats (weekly, biweekly, monthly, quarterly, twice a year, or yearly)
+- **Frequency**: How often it repeats (weekly, biweekly, every 4 weeks, monthly, quarterly, twice a year, yearly, every 2 years, or every 3 years)
 - **Weekend adjustment**: leave the date alone, or move an occurrence that lands on a weekend to the **Friday before** or the **Monday after**, the way a bank or an employer would
 - **Due day rule**: a **Day of the month**, or a **Business day of the month** (the 5th business day, say), optionally counting Saturdays as Brazilian labour law does for salaries
 - **Holidays**: a holiday calendar the business-day count and the weekend adjustment skip, by country and optionally by state or region (BR, BR-SP, US-NY…), for about 250 countries. Brazil also skips the days FEBRABAN closes the clearing system, such as Carnival and Corpus Christi
@@ -24,7 +24,7 @@ A recurring transaction is a template that defines:
 
 When the scheduled date arrives, Securo creates an actual transaction in the appropriate account based on the template. Generation runs automatically in the background every hour; each schedule also has an **auto-generate** toggle, and schedules with it off only create transactions when you click **Generate Pending**.
 
-Monthly, quarterly, twice-yearly and yearly schedules preserve your intended day of the month: a subscription anchored to the 31st lands on April 30 and comes back to July 31. Editing the start date, day of month or frequency of an existing schedule moves its next occurrence to the first date of the new schedule, so projections follow the edit.
+Monthly, quarterly, twice-yearly, yearly, 2-year and 3-year schedules preserve your intended day of the month: a subscription anchored to the 31st lands on April 30 and comes back to July 31, and one anchored to February 29 comes back in each leap year. **Every 4 weeks** suits a gym that charges every 28 days: like weekly and biweekly, it steps a fixed number of days, so it takes no day of the month or business-day rule. The 2-year and 3-year options fit documents, licences and policies that renew on that cycle. Editing the start date, day of month or frequency of an existing schedule moves its next occurrence to the first date of the new schedule, so projections follow the edit.
 
 ## Creating a Recurring Transaction
 
@@ -33,7 +33,7 @@ Monthly, quarterly, twice-yearly and yearly schedules preserve your intended day
 3. Enter the description
 4. Set the amount and currency
 5. Choose the account
-6. Select the frequency (weekly, biweekly, monthly, quarterly, twice a year, or yearly) and, if it matters, the weekend adjustment, the due day rule and the holidays
+6. Select the frequency (weekly, biweekly, every 4 weeks, monthly, quarterly, twice a year, yearly, every 2 years, or every 3 years) and, if it matters, the weekend adjustment, the due day rule and the holidays
 7. Set the start date (and optionally an end date)
 8. Click **Save**
 

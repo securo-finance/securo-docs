@@ -14,7 +14,7 @@ Uma transação recorrente é um template que define:
 - **Descrição**: do que se trata o pagamento (ex.: "Spotify", "Netflix USD")
 - **Valor**: o valor da transação, incluindo a moeda
 - **Categoria**: uma categoria, ou uma [divisão entre várias](#recorrentes-divididos-por-categoria)
-- **Frequência**: com que frequência se repete (semanal, quinzenal, mensal, trimestral, semestral ou anual)
+- **Frequência**: com que frequência se repete (semanal, quinzenal, a cada 4 semanas, mensal, trimestral, semestral, anual, a cada 2 anos ou a cada 3 anos)
 - **Ajuste de fim de semana**: deixar a data como está, ou mover uma ocorrência que cai no fim de semana para a **sexta-feira antes** ou a **segunda-feira depois**, como um banco ou um empregador fariam
 - **Regra do vencimento**: um **Dia do mês** ou um **Dia útil do mês** (o 5º dia útil, por exemplo), contando sábados como dia útil se você quiser, como a CLT faz para o salário
 - **Feriados**: um calendário de feriados que a contagem de dias úteis e o ajuste de fim de semana pulam, por país e, se quiser, por estado ou região (BR, BR-SP, US-NY…), para cerca de 250 países. No Brasil também contam os dias em que a FEBRABAN fecha a compensação, como Carnaval e Corpus Christi
@@ -24,7 +24,7 @@ Uma transação recorrente é um template que define:
 
 Quando chega a data agendada, o Securo cria uma transação real na conta apropriada, com base no template. A geração roda automaticamente em segundo plano a cada hora; cada agenda também tem um botão de **geração automática**, e agendas com ele desligado só criam transações quando você clica em **Gerar Pendentes**.
 
-Agendas mensais, trimestrais, semestrais e anuais preservam o dia do mês pretendido: uma assinatura ancorada no dia 31 cai em 30 de abril e volta para 31 de julho. Editar a data de início, o dia do mês ou a frequência de uma agenda existente move a próxima ocorrência para a primeira data da nova agenda, então as projeções acompanham a edição.
+Agendas mensais, trimestrais, semestrais, anuais, a cada 2 anos e a cada 3 anos preservam o dia do mês pretendido: uma assinatura ancorada no dia 31 cai em 30 de abril e volta para 31 de julho, e uma ancorada em 29 de fevereiro volta em cada ano bissexto. **A cada 4 semanas** serve para uma academia que cobra a cada 28 dias: como a semanal e a quinzenal, ela anda um número fixo de dias, então não usa dia do mês nem regra de dia útil. As opções de 2 e 3 anos servem para documentos, licenças e apólices que renovam nesse ciclo. Editar a data de início, o dia do mês ou a frequência de uma agenda existente move a próxima ocorrência para a primeira data da nova agenda, então as projeções acompanham a edição.
 
 ## Criando uma Transação Recorrente
 
@@ -33,7 +33,7 @@ Agendas mensais, trimestrais, semestrais e anuais preservam o dia do mês preten
 3. Informe a descrição
 4. Defina o valor e a moeda
 5. Escolha a conta
-6. Selecione a frequência (semanal, quinzenal, mensal, trimestral, semestral ou anual) e, se fizer diferença, o ajuste de fim de semana, a regra do vencimento e os feriados
+6. Selecione a frequência (semanal, quinzenal, a cada 4 semanas, mensal, trimestral, semestral, anual, a cada 2 anos ou a cada 3 anos) e, se fizer diferença, o ajuste de fim de semana, a regra do vencimento e os feriados
 7. Defina a data inicial (e, se quiser, uma data final)
 8. Clique em **Salvar**
 
