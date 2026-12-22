@@ -406,6 +406,12 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **Enable Banking entries stored twice** by earlier syncs, when a bank reworded an entry or booked a card hold under another text, are folded into one on the next complete sync, keeping the row you worked on (see [Enable Banking](/docs/features/bank-sync/enable-banking))
 - **The bundled nginx listens on the frontend's `PORT` variable,** `8080` unless set, and reads `PROXY_HOST` and `PROXY_SSL_VERIFY` (see [Proxies and Rate Limiting](#proxies-and-rate-limiting)). Compose and Kubernetes installs need no change; on Railway, a frontend service that already has a `PORT` variable now listens on it, so point its target port there or set `PORT=8080` (see [Railway](/docs/deployment/railway))
 
+### Updating to v0.28.0
+
+- **No new database migrations.** The schema stays where v0.27.0 left it
+- **Every form reads amounts in your number format,** the one set under **Admin Settings → Number format**: `1.234,56` or `1,234.56`. An amount with misplaced thousands separators, like `1.2345` where the dot groups thousands, is refused instead of being saved as another number
+- **Running the backend outside Docker needs Python 3.11.5 or newer.** The Docker images are unchanged
+
 ## Monitoring
 
 Check logs for any issues:
