@@ -406,6 +406,12 @@ A v0.22.0 reforça o `docker-compose.prod.yml`. Confira o seu `.env` **antes** d
 - **Lançamentos do Enable Banking guardados duas vezes** por sincronizações antigas, quando o banco reescreveu o texto ou lançou uma pré-autorização de cartão com outro texto, viram um só na próxima sincronização completa, que mantém a linha em que você mexeu (veja [Enable Banking](/pt-BR/docs/features/bank-sync/enable-banking))
 - **O nginx incluído escuta na variável `PORT` do frontend,** `8080` se não for definida, e lê `PROXY_HOST` e `PROXY_SSL_VERIFY` (veja [Proxies e Limite de Requisições](#proxies-e-limite-de-requisições)). Instalações com Compose e Kubernetes não mudam nada; no Railway, um serviço de frontend que já tem a variável `PORT` passa a escutar nela, então aponte a porta de destino para ela ou defina `PORT=8080` (veja [Railway](/pt-BR/docs/deployment/railway))
 
+### Atualizando para a v0.28.0
+
+- **Nenhuma migration nova.** O banco de dados fica como a v0.27.0 deixou
+- **Todo formulário lê os valores no seu formato de número,** o que está definido em **Configurações Admin → Formato de número**: `1.234,56` ou `1,234.56`. Um valor com separador de milhar fora do lugar, como `1.2345` onde o ponto separa os milhares, é recusado em vez de ser salvo como outro número
+- **Rodar o backend fora do Docker exige Python 3.11.5 ou mais novo.** As imagens Docker não mudam
+
 ## Monitoramento
 
 Verifique os logs em busca de problemas:

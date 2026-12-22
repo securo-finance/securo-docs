@@ -35,13 +35,15 @@ The loan card compares the debt with the readjustments in force today, so the da
 
 Once the terms are set, the account page shows a **Loan contract** card:
 
-- **Next payment**, already split into **interest** and **principal** for the coming date
-- **Payments left** (e.g. 187 of 360) with a payment-progress bar
-- **Total interest** still to be paid under the contract
+- **Next payment**, already split into **interest** and **principal** for the coming date, on what you really owe today
+- **Payments left** at the pace you are paying, with a payment-progress bar and the contract's count beside it (**By the contract: 187 of 360**)
+- **Interest left at this pace**, the interest those remaining payments carry
 - **Contract payoff** date, and a **payoff at this pace** projection based on how fast you are actually paying it down, saying how far **ahead** or **behind** the contract you are
 - A **status pill**: on schedule, paid off, or behind
 
-**Show schedule** opens the full computed schedule, one row per installment with date, payment, interest, principal and remaining balance. It opens on the current installment, not at the start of a thirty-year mortgage.
+**Show schedule** opens the full computed schedule, one row per installment with date, payment, interest, principal and remaining balance. It opens on the current installment, not at the start of a thirty-year mortgage. Once extra payments or a missed one move the balance away from the contract, it opens **At this pace**: the installments left from what is really owed today, with the readjustments recorded so far, ending on the card's payoff date. **By the contract** switches to the contract's own schedule.
+
+A loan paid off ahead of its contract shows 0 payments left, a full bar and no interest left, keeping the contract's count as a reference line.
 
 The schedule is computed on read, never stored, so changing a term instantly re-derives everything.
 

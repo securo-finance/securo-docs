@@ -35,13 +35,15 @@ O card do empréstimo compara a dívida com os reajustes em vigor hoje, então o
 
 Com os dados preenchidos, a página da conta mostra o card **Contrato do empréstimo**:
 
-- **Próxima parcela**, já separada em **juros** e **amortização** para a data que vem
-- **Parcelas restantes** (por exemplo, 187 de 360) com uma barra de progresso
-- **Juros totais** que ainda faltam pagar pelo contrato
+- **Próxima parcela**, já separada em **juros** e **amortização** para a data que vem, sobre o que você deve de fato hoje
+- **Parcelas restantes** no ritmo em que você está pagando, com uma barra de progresso e a contagem do contrato ao lado (**Pelo contrato: 187 de 360**)
+- **Juros restantes neste ritmo**, os juros que essas parcelas ainda carregam
 - A data de **quitação pelo contrato** e uma projeção de **quitação neste ritmo**, baseada na velocidade real dos seus pagamentos, dizendo o quanto você está **adiantado** ou **atrasado** em relação ao contrato
 - Um selo de status: em dia, quitado ou atrasado
 
-**Ver cronograma** abre o cronograma completo calculado pela tabela price/SAC, uma linha por parcela com data, valor, juros, amortização e saldo devedor. Ele abre na parcela atual, não no começo de um financiamento de trinta anos.
+**Ver cronograma** abre o cronograma completo calculado pela tabela price/SAC, uma linha por parcela com data, valor, juros, amortização e saldo devedor. Ele abre na parcela atual, não no começo de um financiamento de trinta anos. Quando pagamentos extras ou uma parcela em atraso afastam o saldo do contrato, ele abre em **No ritmo atual**: as parcelas que faltam a partir do saldo real de hoje, com os reajustes registrados até agora, terminando na data de quitação do card. **Pelo contrato** volta ao cronograma do próprio contrato.
+
+Um empréstimo quitado antes do fim do contrato mostra 0 parcelas restantes, a barra cheia e nenhum juro a pagar, e mantém a contagem do contrato como referência.
 
 O cronograma é calculado na leitura, nunca armazenado: mudar um dado do contrato rederiva tudo na hora.
 
