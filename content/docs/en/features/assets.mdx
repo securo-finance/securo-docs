@@ -63,6 +63,8 @@ Editing a past entry (including its date) recomputes everything in the new order
 
 Click a column header in the holdings table, or in the table of closed positions, to sort by it: the first click picks a direction, the second reverses it and the third goes back to your own order. The choice is kept in the browser. Rows with no value for the column stay at the bottom, and money columns group by currency (your primary one first) before ordering the amounts.
 
+The **Period return** column shows how each holding did in the period picked for the portfolio chart, without counting the money you put in or took out as a gain or a loss. Below it, **Contribution to portfolio return** says how many points of the portfolio's return came from that holding. A holding whose values start after the period does is marked **Since added** or **Partial history**. The holding's detail panel shows the same figures.
+
 ### Stock Splits
 
 When a stock splits, record a **split** in the same ledger instead of editing past orders. A split is written as old units → new units: a 100-for-1 split is 1 → 100, a 1-for-10 reverse split is 10 → 1. Date it on the first day the holding trades at the new price. Securo rescales the units held and the average price from that date on, so the cost basis stays the same. Splits are available for market-priced holdings without a bank connection, can't be dated in the future, and a split or a buy that a later sale depends on can't be deleted.
@@ -70,6 +72,23 @@ When a stock splits, record a **split** in the same ledger instead of editing pa
 ### Importing Orders From a Broker
 
 Instead of typing each order, go to **Import → Investments** and upload your broker's CSV: one row per order with **ticker, date, quantity and price**, a negative quantity read as a sale. Map the columns like a statement import (a template with the expected structure is available), tickers are resolved against the price provider, and orders for a ticker already in your portfolio land on the existing holding. Every run is listed with its own history and can be undone.
+
+## Dividends and Other Income
+
+Record what a holding pays you: dividends, interest on equity (JCP), interest, distributions or a return of capital. There are two ways to do it:
+
+- **From the holding**: open it and click **Add income** in its **Income** section
+- **From the credit in your account**: pick **Link to a holding** in the transaction's menu or dialog. The credit and its category stay as they are, and the payment date follows the credit. One credit can be split across several holdings
+
+Each payout keeps the gross amount, the **tax withheld** and the net, plus an optional ex-dividend date. The tax can be typed as an amount or as a percentage, like `15%`. A linked credit is read as the net amount unless you check **This credit is before tax**. Holdings synced from a bank accept payouts too.
+
+Transfers and ignored transactions can't be linked. A payout dated in the future or linked to a pending credit shows **Not received yet**. Deleting the credit also deletes the payouts linked to it.
+
+For payouts that come back regularly, a [rule](/docs/features/rules#actions) can link the credits for you.
+
+### The Income Tab
+
+The **Income** tab on the Assets page adds up what your holdings paid in the period you pick: the net received, with the gross and the tax beside it, a **Net income per month** chart, and the totals **By Holding** or **By Type**. Amounts are in your primary currency, at the exchange rate of each payment date; a currency without a rate is left out and named. The tab follows the active [collection](/docs/features/collections), and holdings you already sold still count. A return of capital is your own money coming back, so it isn't counted as income received.
 
 ## Value History
 
@@ -89,7 +108,7 @@ If you connect a brokerage or investment account through [Bank Sync](/docs/featu
 
 - Are marked with a **Synced** badge and grouped into a wallet named after the institution
 - Update their values automatically on each sync
-- Are read-only — they're managed by the connection, so editing is disabled
+- Are managed by the connection, so their values and quantities can't be edited. You can change the name: **Rename holding** in the row's menu sets a **Display name** used throughout Securo. Syncs never overwrite it, and leaving it blank goes back to the provider's name
 - Show **not updated since** a date when the provider still reports the position but has not refreshed its value for more than a week. It may have been redeemed, or the connection may be failing to refresh investments: check it with your bank. Nothing is closed or hidden for you. Pluggy reports this date today
 - Draw their chart from the provider's trades when it reports them. Pluggy sends each buy and sale of stocks, units, REITs (FIIs), BDRs and ETFs, so the chart goes back to the first trade instead of starting at the first sync, with each sync's point keeping the value the provider reported. Fixed income, funds and pensions still chart one point per sync. Trades you add by hand don't switch a holding to this chart, and if the provider's trades stop adding up to the units it reports, the chart falls back to the synced values
 - Are priced from the market when the provider reports a ticker. Pluggy sends the B3 code of stocks, units, FIIs, ETFs and BDRs in reais, and Securo links its market ticker (`PETR4.SA`) after checking it against a live quote. The connection keeps the quantity; the ticker brings the market price, the logo and the daily price refresh. A ticker you linked yourself is never replaced, and a failed lookup keeps the value the bank reports and tries again on the next sync
@@ -118,7 +137,7 @@ Market-priced assets are re-quoted on a schedule. To do it now, click **Refresh 
 
 The **Performance** tab on the Assets page shows how your investments did over a period you pick, as a **time-weighted gross return**: each stretch's change, net of the money you put in or took out, compounded. A purchase or a redemption never counts as a gain or a loss, and fees count against the return.
 
-Pick the period with the buttons above the chart, up to **All**, which starts the day before the first purchase in the scope (or at the first valuation, for holdings with no trades), so a holding bought long ago is measured from what was paid. The headline is labelled **Gross return in the period**: holdings bought before the period start from their value on its first day. Beside it, **Return on cost** shows the profit over what was paid since the first purchase, for the scope (one figure per currency) and **By holding**, the same figure as the holdings list; it does not depend on the period. Returns do not include dividends, since only buys, sells and splits are recorded, and a line under the return says so. **How returns are calculated** explains each method in plain words and when to use it.
+Pick the period with the buttons above the chart, up to **All**, which starts the day before the first purchase in the scope (or at the first valuation, for holdings with no trades), so a holding bought long ago is measured from what was paid. The headline is labelled **Gross return in the period**: holdings bought before the period start from their value on its first day. Beside it, **Return on cost** shows the profit over what was paid since the first purchase, for the scope (one figure per currency) and **By holding**, the same figure as the holdings list; it does not depend on the period. Returns do not include dividends or other [income](#dividends-and-other-income), which has its own tab, and a line under the return says so. **How returns are calculated** explains each method in plain words and when to use it.
 
 - **Portfolio scope**: the **Entire portfolio**, or the **Wallets or assets** you pick. A selection can be kept with **Save view** and opened again later
 - **Benchmarks**: compare with up to five at once, such as the S&P 500, Ibovespa or Bitcoin, any index, ETF, fund, stock or crypto with a price history, or the B3 Índice DI. Each one shows its own return, the date it starts from and your portfolio's **excess return** over it, in percentage points. An index quoted in another currency is converted to your portfolio's currency at each day's exchange rate, so its return includes the currency's move, like your own foreign holdings

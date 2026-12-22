@@ -63,6 +63,8 @@ Editar um lançamento antigo (inclusive a data) recalcula tudo na nova ordem, en
 
 Clique no cabeçalho de uma coluna da tabela de posições, ou da tabela de posições encerradas, para ordenar por ela: o primeiro clique escolhe a direção, o segundo inverte e o terceiro volta à sua ordem. A escolha fica guardada no navegador. Linhas sem valor na coluna ficam no fim, e as colunas de dinheiro agrupam por moeda (a principal primeiro) antes de ordenar os valores.
 
+A coluna **Retorno no período** mostra como cada ativo foi no período escolhido para o gráfico do portfólio, sem contar como ganho ou perda o dinheiro que você colocou ou tirou. Abaixo dela, **Contribuição para o retorno da carteira** diz quantos pontos do retorno da carteira vieram daquele ativo. Um ativo cujos valores começam depois do início do período é marcado como **Desde a inclusão** ou **Histórico parcial**. O painel de detalhes do ativo mostra os mesmos números.
+
 ### Desdobramentos
 
 Quando uma ação passa por desdobramento (ou grupamento), registre um **desdobramento** no mesmo livro em vez de editar as ordens antigas. Ele é escrito como cotas antigas → cotas novas: um desdobramento de 1 para 100 é 1 → 100, um grupamento de 10 para 1 é 10 → 1. Use como data o primeiro dia em que o papel negocia no novo preço. O Securo reajusta a quantidade em carteira e o preço médio a partir dessa data, então o custo de aquisição não muda. Desdobramentos estão disponíveis para posições com preço de mercado sem conexão bancária, não podem ter data no futuro, e um desdobramento ou uma compra de que uma venda posterior depende não pode ser excluído.
@@ -70,6 +72,23 @@ Quando uma ação passa por desdobramento (ou grupamento), registre um **desdobr
 ### Importando Ordens da Corretora
 
 Em vez de digitar cada ordem, vá em **Importar → Investimentos** e envie o CSV da sua corretora: uma linha por ordem com **ticker, data, quantidade e preço**, quantidade negativa lida como venda. Mapeie as colunas como numa importação de extrato (há um modelo com a estrutura esperada), os tickers são resolvidos no provedor de preços, e ordens de um ticker que já está na carteira caem na posição existente. Cada execução fica listada com seu próprio histórico e pode ser desfeita.
+
+## Dividendos e Outros Proventos
+
+Registre o que um ativo te paga: dividendos, JCP, juros, rendimentos distribuídos ou amortização. Há dois jeitos:
+
+- **Pelo ativo**: abra-o e clique em **Adicionar provento** na seção **Proventos**
+- **Pelo crédito na sua conta**: escolha **Vincular a um ativo** no menu ou na janela da transação. O crédito e a categoria dele ficam como estão, e a data de pagamento acompanha o crédito. Um crédito pode ser dividido entre vários ativos
+
+Cada provento guarda o valor bruto, o **imposto retido** e o líquido, além de uma data ex opcional. O imposto pode ser digitado como valor ou como porcentagem, como `15%`. Um crédito vinculado é lido como o valor líquido, a não ser que você marque **Este crédito é antes do imposto**. Ativos sincronizados do banco também aceitam proventos.
+
+Transferências e transações ignoradas não podem ser vinculadas. Um provento com data futura ou vinculado a um crédito pendente aparece como **Ainda não recebido**. Excluir o crédito também exclui os proventos vinculados a ele.
+
+Para proventos que voltam sempre, uma [regra](/pt-BR/docs/features/rules#ações) pode vincular os créditos por você.
+
+### A Aba Proventos
+
+A aba **Proventos** da página de Patrimônio soma o que seus ativos pagaram no período escolhido: o líquido recebido, com o bruto e o imposto ao lado, um gráfico **Proventos líquidos por mês** e os totais **Por Ativo** ou **Por Tipo**. Os valores aparecem na sua moeda principal, pelo câmbio da data de cada pagamento; uma moeda sem cotação fica de fora e é citada. A aba acompanha a [coleção](/pt-BR/docs/features/collections) ativa, e ativos que você já vendeu continuam contando. Amortização é o seu próprio dinheiro voltando, então não conta como provento recebido.
 
 ## Histórico de Valor
 
@@ -89,7 +108,7 @@ Se você conectar uma corretora ou conta de investimentos por meio da [Sincroniz
 
 - Recebem o selo **Sincronizado** e são agrupados em uma carteira com o nome da instituição
 - Têm seus valores atualizados automaticamente em cada sincronização
-- São somente leitura — são gerenciados pela conexão, então a edição fica desativada
+- São gerenciados pela conexão, então valores e quantidades não podem ser editados. O nome pode: **Renomear posição**, no menu da linha, define um **Nome exibido** usado em todo o Securo. As sincronizações nunca o substituem, e deixá-lo em branco volta ao nome do provedor
 - Mostram **sem atualização desde** uma data quando o provedor ainda informa a posição, mas não atualiza o valor há mais de uma semana. Ela pode ter sido resgatada, ou a conexão pode estar falhando ao atualizar investimentos: confira com o seu banco. Nada é encerrado ou escondido por você. Hoje o Pluggy informa essa data
 - Desenham o gráfico a partir das operações do provedor quando ele as informa. O Pluggy envia cada compra e venda de ações, units, FIIs, BDRs e ETFs, então o gráfico volta até a primeira operação em vez de começar na primeira sincronização, e o ponto de cada sincronização mantém o valor que o provedor informou. Renda fixa, fundos e previdência continuam com um ponto por sincronização. Operações lançadas por você não mudam o gráfico de um ativo para esse modo, e se as operações do provedor deixam de somar a quantidade que ele informa, o gráfico volta a usar os valores sincronizados
 - Recebem o preço de mercado quando o provedor informa o código. O Pluggy envia o código da B3 de ações, units, FIIs, ETFs e BDRs em reais, e o Securo vincula o ticker de mercado (`PETR4.SA`) depois de conferir uma cotação ao vivo. A conexão continua dona da quantidade; o ticker traz o preço de mercado, o logo e a atualização diária. Um código que você vinculou nunca é trocado, e quando a busca falha o ativo fica com o valor do banco e tenta de novo na próxima sincronização
@@ -118,7 +137,7 @@ Os ativos com preço de mercado são cotados de novo periodicamente. Para fazer 
 
 A aba **Performance** da página de Ativos mostra como os seus investimentos foram em um período que você escolhe, como **retorno bruto ponderado pelo tempo**: a variação de cada trecho, descontado o dinheiro que entrou ou saiu, composta. Uma compra ou um resgate nunca conta como ganho ou perda, e as taxas contam contra o retorno.
 
-Escolha o período nos botões acima do gráfico, até **Tudo**, que começa no dia anterior à primeira compra do escopo (ou na primeira avaliação, para ativos sem operações), então um ativo comprado há muito tempo é medido a partir do que foi pago. O número principal se chama **Rentabilidade bruta no período**: ativos comprados antes do período partem do valor que tinham no primeiro dia dele. Ao lado, **Retorno sobre o custo** mostra o lucro sobre o valor pago desde a primeira compra, para o escopo (um número por moeda) e **Por ativo**, o mesmo número da lista de ativos; ele não depende do período. Os retornos não incluem dividendos, porque só compras, vendas e desdobramentos são registrados, e uma linha abaixo do retorno avisa isso. **Como os retornos são calculados** explica cada método em palavras simples e quando usar cada um.
+Escolha o período nos botões acima do gráfico, até **Tudo**, que começa no dia anterior à primeira compra do escopo (ou na primeira avaliação, para ativos sem operações), então um ativo comprado há muito tempo é medido a partir do que foi pago. O número principal se chama **Rentabilidade bruta no período**: ativos comprados antes do período partem do valor que tinham no primeiro dia dele. Ao lado, **Retorno sobre o custo** mostra o lucro sobre o valor pago desde a primeira compra, para o escopo (um número por moeda) e **Por ativo**, o mesmo número da lista de ativos; ele não depende do período. Os retornos não incluem dividendos nem outros [proventos](#dividendos-e-outros-proventos), que têm uma aba própria, e uma linha abaixo do retorno avisa isso. **Como os retornos são calculados** explica cada método em palavras simples e quando usar cada um.
 
 - **Escopo da carteira**: a **Carteira inteira**, ou as **Carteiras ou ativos** que você escolher. Uma seleção pode ser guardada com **Salvar visão** e aberta de novo depois
 - **Índices de comparação**: compare com até cinco ao mesmo tempo, como S&P 500, Ibovespa ou Bitcoin, qualquer índice, ETF, fundo, ação ou cripto com histórico de preço, ou o Índice DI da B3. Cada um mostra o próprio retorno, a data de onde parte e o **retorno excedente** da sua carteira sobre ele, em pontos percentuais. Um índice cotado em outra moeda é convertido para a moeda da carteira pela taxa de câmbio de cada dia, então o retorno dele inclui a variação da moeda, como os seus próprios ativos no exterior
