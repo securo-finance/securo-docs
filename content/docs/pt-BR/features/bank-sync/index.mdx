@@ -120,6 +120,7 @@ Quando uma sincronização falha, o card da conexão diz quando e por quê, com 
 - **O banco precisa que você autorize o acesso de novo**: clique em **Reconectar**
 - **Autorize este banco de novo na sua conta do SimpleFIN Bridge**: faça isso no Bridge e sincronize outra vez
 - **O banco devolveu um erro**: tente mais tarde; se o limite diário do banco foi atingido, basta esperar
+- **O banco mandou só parte dos dados**: algumas transações ou faturas de cartão não foram atualizadas, muitas vezes porque o limite mensal do Open Finance foi atingido. Não há nada a refazer: a próxima sincronização pede o mesmo período de novo, e o aviso some quando tudo chegar. Hoje o Pluggy informa isso
 
 A mensagem some na próxima sincronização que ler dados, ou ao reconectar. Se uma conexão nova é criada mas a primeira importação falha, a conexão continua lá e a página de Contas pede para repetir a sincronização e concluir.
 

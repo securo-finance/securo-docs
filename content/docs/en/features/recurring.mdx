@@ -80,6 +80,8 @@ Each schedule can loosen the match for itself under **Matching with bank transac
 - **Words on the bank statement**: comma-separated words; a transaction whose description contains one of them counts as this bill even under another name, like a salary that arrives as "Transferência Recebida"
 - **Days it may be late**: up to 15 days of grace after the due date
 - **Amount tolerance (%)**: up to 50%, for a rent that carries the month's utilities. A charge matched on an approximate amount is linked only when it is the single candidate
+- **Expected payee**: only payments from this payee are matched; leave it empty to accept any. It shows when the Payees module is on
+- **Follow the last amount**: after a payment is matched, the amount actually paid becomes the amount of the next occurrences, for a bill that changes every month. An older payment matched later doesn't undo a newer one
 
 A charge that already arrived for a schedule without auto-generate is linked by the hourly run, so it isn't projected again next to the real one.
 
