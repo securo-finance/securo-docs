@@ -34,7 +34,7 @@ The mark doesn't change any total, balance or report yet. Use the **Only unpaid*
 
 Every transaction that arrives by bank sync or file import starts as **new**, with a **New** badge, until someone opens it. Rows you create in the app, transfers, settle-ups and opening balances start as already read.
 
-The **New only** filter is the review queue. It opens on the whole history, not on the current month, so an import that brought in last month's rows doesn't show "nothing to review"; turning it off puts your date range back. A banner counts the new rows the other filters leave out, and **Mark all as read in this workspace** clears every new row at once, with the count on the button.
+The **New only** filter is the review queue. It opens on the whole history, not on the current month, so an import that brought in last month's rows doesn't show "nothing to review"; turning it off puts your date range back. A banner counts the new rows the other filters leave out, and **Mark all as read in this workspace** clears every new row at once, with the count on the button. To leave a row for later, open it and click **Mark as unread**: the dialog closes and the row is new again.
 
 ### Reporting Date
 
@@ -58,7 +58,7 @@ On small screens the table becomes **cards grouped by date** under sticky header
 
 ## Calendar View
 
-Next to the list, the **Calendar** view puts the month on a grid so you can see where money runs thin before it happens. Each day shows its transactions and projected entries from your [recurring schedules](/docs/features/recurring), and picking a day opens its details in a side panel (or right below the day, on mobile). It's scoped to one account at a time so the running balance means something.
+Next to the list, the **Calendar** view puts the month on a grid so you can see where money runs thin before it happens. Each day shows its transactions and projected entries from your [recurring schedules](/docs/features/recurring), and picking a day opens its details in a side panel (or in a sheet at the bottom of the screen, on a phone). It's scoped to one account at a time so the running balance means something.
 
 Two independent toggles shape the view, and both choices are remembered:
 
@@ -89,6 +89,8 @@ While filling the form, three helpers speed things up:
 - **Add or edit the payee in place**: next to the payee field, the transaction dialog has a button that adds a new payee and, once one is picked, another that edits it. Both open the same form as the Payees page (name, type, tax ids, email, phone, website, address and notes), and the payee you save is selected in the transaction. They show only to members who can edit the workspace
 
 Individual transactions can be marked as **ignored**: they stay in the list with a greyed amount and an "Ignored" badge but are left out of totals and reports, useful for reimbursements or corrections you want to keep visible. A gentler option is **Exclude from reports**: the row still counts toward the account balance, it just stops being income or expense in the dashboard and reports, for a work expense put on a personal card or anything else that is not really your spending.
+
+**Hide from dashboard**, in the same dialog, only tidies the dashboard: the row leaves its list of the month's [transactions](/docs/features/dashboard#period-transactions) and nothing else changes. It suits rows that count but are noise to see every day, like a daily yield credit. The choice belongs to the workspace that made it, and a [rule](/docs/features/rules#actions) can make it for you.
 
 ### Reading Receipts
 

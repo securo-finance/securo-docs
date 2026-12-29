@@ -54,7 +54,7 @@ A página de transações recorrentes mostra uma tabela com todas as suas agenda
 | Frequência | Com que frequência se repete                        |
 | Próxima Data | Quando a próxima transação será gerada           |
 | Status     | Ativa ou pausada                                   |
-| Ações      | Editar, duplicar ou excluir a agenda               |
+| Ações      | Gerar agora, editar, duplicar ou excluir a agenda  |
 
 **Duplicar** abre o formulário preenchido com tudo daquela agenda, inclusive o vencimento, os feriados e as configurações de vínculo, com a data inicial em hoje e sem data final. Mude o que for diferente e salve: isso cria uma agenda nova e não mexe na original. A cópia de uma agenda pausada começa pausada.
 
@@ -71,6 +71,8 @@ Uma conta que cobre mais de um tipo de gasto, como um combo de internet e stream
 
 Clique em **Gerar Pendentes** para criar de uma só vez todas as transações recorrentes atrasadas. Útil se você passou alguns dias sem abrir o Securo e precisa colocar tudo em dia, ou para agendas com a geração automática desligada.
 
+Para lançar uma única conta antes da data, clique em **Gerar agora** na linha dela. O Securo cria a próxima ocorrência e avança a agenda em um período; se uma cobrança já pagou essa ocorrência, ela é vinculada em vez de lançada duas vezes. A transação leva a data agendada, então edite-a se você pagou em outro dia. Cada clique resolve uma ocorrência, mesmo quando há várias atrasadas. Excluir a transação depois não faz a agenda voltar. O botão fica desativado numa agenda pausada.
+
 ## Vínculo com Transações Reais
 
 As contas recorrentes se conectam às transações que de fato as pagam. Quando uma transação (sincronizada, importada ou digitada) corresponde a uma ocorrência prevista na mesma conta, com o valor exato, descrição parecida e data próxima, o Securo a vincula à agenda em vez de criar uma duplicata, substituindo o lançamento gerado se houver um. Uma transação vinculada pode ser desvinculada pelo diálogo de edição.
@@ -80,6 +82,8 @@ Cada agenda pode afrouxar a conciliação só para ela, em **Conciliação com o
 - **Palavras no extrato**: palavras separadas por vírgula; uma transação cuja descrição contenha uma delas conta como esta conta mesmo com outro nome, como um salário que chega como "Transferência Recebida"
 - **Dias de atraso tolerados**: até 15 dias de carência depois do vencimento
 - **Tolerância de valor (%)**: até 50%, para um aluguel que vem com as despesas do mês. Uma cobrança conciliada por valor aproximado só é vinculada quando é a única candidata
+- **Pessoa esperada**: só pagamentos desta pessoa são conciliados; deixe vazio para aceitar qualquer uma. Aparece quando o módulo Pessoas está ligado
+- **Acompanhar o último valor**: depois que um pagamento é conciliado, o valor realmente pago passa a ser o das próximas ocorrências, para uma conta que muda todo mês. Um pagamento mais antigo conciliado depois não desfaz um mais novo
 
 Uma cobrança que já chegou para uma agenda sem geração automática é vinculada pela rodada de hora em hora, e assim não é projetada de novo ao lado da real.
 

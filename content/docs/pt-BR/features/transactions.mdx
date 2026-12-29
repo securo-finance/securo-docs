@@ -34,7 +34,7 @@ Por enquanto a marca não muda nenhum total, saldo ou relatório. Use o filtro *
 
 Toda transação que chega pela sincronização bancária ou por importação de arquivo começa como **nova**, com o selo **Nova**, até alguém abri-la. Linhas criadas no app, transferências, acertos e saldos iniciais já começam como lidas.
 
-O filtro **Somente novas** é a fila de revisão. Ele abre no histórico inteiro, e não no mês atual, para que uma importação que trouxe linhas do mês passado não mostre "nada para revisar"; ao desligar, o seu período volta. Um aviso conta as linhas novas que os outros filtros deixam de fora, e **Marcar todas como lidas neste workspace** limpa todas as novas de uma vez, com a contagem no botão.
+O filtro **Somente novas** é a fila de revisão. Ele abre no histórico inteiro, e não no mês atual, para que uma importação que trouxe linhas do mês passado não mostre "nada para revisar"; ao desligar, o seu período volta. Um aviso conta as linhas novas que os outros filtros deixam de fora, e **Marcar todas como lidas neste workspace** limpa todas as novas de uma vez, com a contagem no botão. Para deixar uma linha para depois, abra a transação e clique em **Marcar como não lida**: a janela fecha e a linha volta a ser nova.
 
 ### Data de Competência
 
@@ -58,7 +58,7 @@ Em telas pequenas a tabela vira **cards agrupados por data** sob cabeçalhos fix
 
 ## Visão de Calendário
 
-Ao lado da lista, a visão de **Calendário** coloca o mês numa grade para você enxergar onde o dinheiro vai apertar antes de acontecer. Cada dia mostra suas transações e os lançamentos projetados das suas [agendas recorrentes](/pt-BR/docs/features/recurring), e escolher um dia abre os detalhes num painel lateral (ou logo abaixo do dia, no celular). O calendário é limitado a uma conta por vez, para que o saldo corrente signifique alguma coisa.
+Ao lado da lista, a visão de **Calendário** coloca o mês numa grade para você enxergar onde o dinheiro vai apertar antes de acontecer. Cada dia mostra suas transações e os lançamentos projetados das suas [agendas recorrentes](/pt-BR/docs/features/recurring), e escolher um dia abre os detalhes num painel lateral (ou num painel na parte de baixo da tela, no celular). O calendário é limitado a uma conta por vez, para que o saldo corrente signifique alguma coisa.
 
 Dois seletores independentes moldam a visão, e as duas escolhas são lembradas:
 
@@ -89,6 +89,8 @@ Enquanto você preenche o formulário, três ajudantes aceleram:
 - **Adicionar ou editar o beneficiário no lugar**: ao lado do campo de beneficiário, o diálogo de transação tem um botão que adiciona um beneficiário novo e, depois que um é escolhido, outro que o edita. Os dois abrem o mesmo formulário da página de Beneficiários (nome, tipo, documentos, e-mail, telefone, site, endereço e notas), e o beneficiário salvo fica selecionado na transação. Eles só aparecem para quem pode editar o workspace
 
 Transações individuais podem ser marcadas como **ignoradas**: elas continuam na lista com o valor acinzentado e um selo "Ignorada", mas ficam fora dos totais e relatórios, útil para reembolsos ou correções que você quer manter visíveis. Uma opção mais leve é **Excluir dos relatórios**: a linha continua contando no saldo da conta, só deixa de ser receita ou despesa no dashboard e nos relatórios, para uma despesa do trabalho paga no cartão pessoal ou qualquer outra coisa que não é de fato um gasto seu.
+
+**Ocultar do painel**, no mesmo diálogo, só arruma o painel: a linha sai da lista de [transações do mês](/pt-BR/docs/features/dashboard#transações-do-período) e nada mais muda. Serve para linhas que contam mas poluem a lista todo dia, como um rendimento diário. A escolha vale para o workspace que a fez, e uma [regra](/pt-BR/docs/features/rules#ações) pode fazer isso por você.
 
 ### Lendo Recibos
 

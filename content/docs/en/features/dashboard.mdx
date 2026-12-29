@@ -21,6 +21,17 @@ A **refresh** button on the dashboard (and on the accounts, rules and categories
 
 Below the summary, the dashboard shows a spending forecast: based on your current pace, it estimates how much you'll spend by the end of the month.
 
+### Detailed View
+
+Click **Detailed view** on the hero card to see the month as a line of your balance. The browser remembers the choice, and **Summary view** goes back.
+
+- **What the month should leave**: the card leads with **Expected to be left at month end**, beside what is in the accounts now, and says in a sentence what is still to pay or receive
+- **The balance day by day**: a full line until today and a dashed one for what is expected. Point at a day to see its balance and what moved
+- **Still to happen** and **Already happened**: the month's movements, filtered by income, fixed bills, card bills, variable or other movements. Someone who can edit the workspace can mark a posted row as paid, received or waiting from here
+- **Accrual basis**: counts card purchases when their bill is due instead of on the day they are made. It changes only the spending figures in this view, not the instance's setting
+
+The view follows the money in your accounts, so a card counts once, by the bill due in the month. Loans, investments and transfers that leave these accounts are listed under **Other movements**. A bill paid in another month, or from an account outside the ones in view, stays listed with **Not from these accounts this month** and doesn't move the month's balance. A payment scheduled for a month before the bill is due counts in its own month, and the bill's month takes out only what is left. In the current month, card bills left unpaid from earlier months are carried under other movements. A month ahead, up to a year from now, starts from what the one before it should leave.
+
 ## Uncategorized Transactions
 
 If you have transactions that haven't been assigned a category yet, a prominent badge appears showing the count and total amount. Clicking **Categorize now** opens a panel with the uncategorized transactions so you can sort them without leaving the dashboard:
@@ -64,6 +75,8 @@ When you have active [goals](/docs/features/goals), a widget shows your top thre
 ## Period Transactions
 
 At the bottom, you'll find the transactions of the selected month, as a list or as a **calendar**: a month grid showing either the daily activity or the running balance, the same view described under [Transactions](/docs/features/transactions#calendar-view). Click any transaction to view its full details or edit it.
+
+To keep a transaction out of this list, turn on **Hide from dashboard** in its dialog, or let a [rule](/docs/features/rules#actions) do it. It still counts in every balance, total and report, and still shows in the calendar and on the Transactions page.
 
 ## Account Balances
 

@@ -120,6 +120,7 @@ When a sync fails, the connection card says when and why, with the action that f
 - **The bank needs you to authorize access again**: click **Reconnect**
 - **Reauthorize this bank in your SimpleFIN Bridge account**: do it in the Bridge, then sync again
 - **The bank returned an error**: try again later; if the bank's daily limit was reached, it only needs time
+- **The bank sent only part of the data**: some transactions or card bills were not updated, often because the monthly Open Finance limit was reached. There is nothing to redo: the next sync asks for the same period again, and the message goes away once everything arrives. Pluggy reports this today
 
 The message clears on the next sync that reads data, or on a reconnect. If a new connection is created but its first import fails, the connection is kept and the Accounts page asks you to retry the sync to finish.
 
