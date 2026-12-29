@@ -59,6 +59,7 @@ Além dos [campos de sempre](/pt-BR/docs/features/plugins/authoring#o-manifesto)
 | `network` | Cada host que o código pode alcançar (`host` ou `host:porta`, sem curinga nem endereço IP), cada um com um `purpose` |
 | `api_scopes` | Opcional. O que o código pode ler ou alterar no workspace, cada um com um `purpose` |
 | `contributes.integrations` | Uma ou mais integrações |
+| `contributes.notifications` | Opcional, até 20. O que as suas integrações podem avisar às pessoas dentro do Securo (veja [Notificações](#notificações)) |
 
 `network` e `api_scopes` são aquilo com que a pessoa concorda: mantenha só o que o plugin precisa e escreva cada `purpose` para alguém decidindo se confia em você. Sem `network`, a prévia diz que nada sai do servidor dela.
 
@@ -89,6 +90,22 @@ Cada rotina tem `key`, `name`, `every_minutes` (de 15 a 10080) e, se quiser, `ti
   { "key": "cleanup", "name": "Limpeza semanal", "every_minutes": 10080, "timeout_seconds": 300 }
 ]
 ```
+
+### Notificações
+
+Um plugin com integração pode colocar um aviso nas [notificações](/pt-BR/docs/features/notifications) do Securo, para o que a pessoa precisa saber quando nada falhou: um acesso que vai expirar, ou um item que só ela pode preencher. Declare cada tipo em `contributes.notifications`, com `key`, `name`, um `description` opcional e um `mode`:
+
+- `event`: avisado uma vez. Devolvê-lo de novo não faz nada
+- `condition`: dura enquanto a chamada continuar devolvendo o aviso e termina quando ela para. Se continuar, a pessoa é lembrada depois de uma semana
+
+```json
+"notifications": [
+  { "key": "token_expiring", "name": "Access about to expire", "mode": "condition" },
+  { "key": "payout_failed", "name": "Payout failed", "mode": "event" }
+]
+```
+
+A página do plugin lista os avisos antes de alguém instalar, e cada pessoa pode desligar cada um. Defina `min_securo_version` como o primeiro Securo que tem suporte a eles, já que um mais antigo não consegue aplicar o manifesto. Veja [Enviando notificações](#enviando-notificações) para saber como o código os envia.
 
 ### Escopos
 
@@ -146,6 +163,30 @@ Chamado para cada rotina da integração quando ela vence, e quando alguém clic
 
 As rotinas e o `sync` de uma conexão nunca rodam ao mesmo tempo, então os segredos que uma chamada renova nunca são sobrescritos por outra. Uma rotina que encontra a conexão ocupada espera a próxima rodada. Quando alguém salva valores novos numa conexão que só roda rotinas, o Securo roda todas as rotinas uma vez na hora, para saber se as chaves novas funcionam.
 
+### Enviando notificações
+
+`sync` e `routine` podem devolver `notifications` junto com `state`:
+
+```python
+return {
+    "state": state,
+    "notifications": [
+        {
+            "kind": "token_expiring",
+            "key": "token",
+            "text": {"en": "Your access expires in 10 days.", "pt-BR": "Seu acesso expira em 10 dias."},
+            "link": {"connection": True},
+        }
+    ],
+}
+```
+
+- `kind` é uma chave que você declarou, e `key` (até 100 caracteres) diferencia um aviso de outro do mesmo tipo
+- `text` é uma linha de até 300 caracteres, ou uma por idioma, com `en` obrigatório. Aparece como texto puro, ao lado do nome do seu plugin e do da conexão
+- `link` é opcional: `{"connection": true}` abre a página do plugin. Uma integração que fornece registros (`provides`) também pode usar `{"account": "<id externo>"}` ou `{"transaction": "<id externo>"}`, com o id que ela sincronizou
+
+Devolva `[]` quando você verificou e nada está acontecendo, o que encerra as condições que aquela chamada criou. Deixe `notifications` de fora quando não verificou, e elas ficam como estão. Uma chamada aceita até 20; o resto, e qualquer entrada malformada, é descartado com uma linha no log e não faz a chamada falhar. Uma chamada que falha não envia nada.
+
 ### Login (`auth: "oauth"`)
 
 - `oauth_url(params, context)` recebe `redirect_uri` e `state` e devolve `{"url": "https://..."}`: o link de login do serviço, com esse state e esse endereço de retorno
@@ -160,6 +201,8 @@ Com `api_scopes`, envie `context.securo["token"]` como bearer token para `contex
 ### `report(params, context)`
 
 Chamado toda vez que alguém abre a aba de um dos [relatórios com código](/pt-BR/docs/features/plugins/authoring#relatórios) do plugin. `params` traz `report` (a chave do relatório), `start_date` e `end_date` (o período que a pessoa escolheu), `today`, `currency`, `lang`, `account_ids` (`None` para todas as contas) e `data`: os `inputs` que o relatório declarou, lidos daquele workspace, período e contas. Ele recebe no máximo 20.000 transações por execução.
+
+Duas entradas cobrem os investimentos. `assets` traz todos os ativos, inclusive os arquivados e vendidos, e `asset_transactions` traz toda compra, venda e desdobramento, na ordem em que o Securo os refaz. As duas ignoram o período do relatório, porque um preço médio precisa de todas as operações desde a primeira compra. Quantidades e preços unitários vêm como texto decimal e dinheiro em centavos. Num workspace com o módulo de ativos desligado, as duas listas vêm vazias.
 
 Devolva uma view: uma lista de `blocks` dispostos numa grade de 12 colunas pela `width` de cada um. Os blocos são `kpi`, `chart`, `heatmap`, `treemap`, `sankey`, `waterfall`, `progress`, `table` e `text`. Uma view é só dados (sem HTML, script, estilo ou URL, cores em `#RRGGBB`) e é checada contra os [limites de um relatório de plugin](/pt-BR/docs/features/plugins/authoring#limites-de-um-relatório-de-plugin) antes de alguém vê-la. Uma exceção ou uma view que não passa aparece na aba como falha (502).
 

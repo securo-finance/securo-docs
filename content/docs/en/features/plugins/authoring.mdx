@@ -239,7 +239,7 @@ A **query report** is data only: Securo adds up the figures with the same rules 
 | `chart` | `bar` (default), `line`, `area`, `pie` or `table`. `line` and `area` need `group_by: "month"`; a `pie` can't show months or `net`, and is drawn as ranked bars: each part on its own row, largest first, with its share and value |
 | `limit` | 3 to 20, default 10: the largest groups shown, with the rest added up as one. Not used by month |
 
-A **code report** (`"code": true`) is computed by the plugin itself, so it needs a [`runtime`](/docs/features/plugins/code). Leave out `group_by` and `categories`, and list in `inputs` the data it gets: `transactions`, `accounts`, `categories` and `goals`, each with its read scope (`transactions:read`, `accounts:read`, `categories:read`, `goals:read`) in `api_scopes`. Goals come with their amounts also in the viewer's currency. The person installing sees and agrees to that. See [Reports](/docs/features/plugins/code#reportparams-context) for the method it implements.
+A **code report** (`"code": true`) is computed by the plugin itself, so it needs a [`runtime`](/docs/features/plugins/code). Leave out `group_by` and `categories`, and list in `inputs` the data it gets: `transactions`, `accounts`, `categories`, `goals`, `assets` and `asset_transactions`, each with its read scope in `api_scopes` (`transactions:read`, `accounts:read`, `categories:read`, `goals:read`, and `assets:read` for the last two). Goals come with their amounts also in the viewer's currency. The person installing sees and agrees to that. See [Reports](/docs/features/plugins/code#reportparams-context) for the method it implements.
 
 ### Widgets
 
@@ -330,7 +330,7 @@ The script validates the manifest's shape; Securo validates everything else when
 The catalog pins every plugin to the **commit of its latest release**, never to a branch. Pushing to `main` changes nothing for anyone; publishing a release does.
 
 1. Change the manifest and bump `version`
-2. Publish a new release on GitHub
+2. Publish a new release on GitHub, with notes on what changed: people read them under **What's new** before updating
 
 After the next catalog run, workspaces that have your plugin see **Update available**. What they get:
 

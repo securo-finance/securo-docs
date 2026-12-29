@@ -69,6 +69,8 @@ A coluna **Retorno no período** mostra como cada ativo foi no período escolhid
 
 Quando uma ação passa por desdobramento (ou grupamento), registre um **desdobramento** no mesmo livro em vez de editar as ordens antigas. Ele é escrito como cotas antigas → cotas novas: um desdobramento de 1 para 100 é 1 → 100, um grupamento de 10 para 1 é 10 → 1. Use como data o primeiro dia em que o papel negocia no novo preço. O Securo reajusta a quantidade em carteira e o preço médio a partir dessa data, então o custo de aquisição não muda. Desdobramentos estão disponíveis para posições com preço de mercado sem conexão bancária, não podem ter data no futuro, e um desdobramento ou uma compra de que uma venda posterior depende não pode ser excluído.
 
+Quando uma atualização de preços vê o preço de um ativo mudar 1,4 vez ou mais, o Securo confere se foi um desdobramento. Se parecer que sim, o ativo mostra **Possível desdobramento** com a proporção, a data e as unidades e o preço médio que você passaria a ter. Nada muda até você responder: **Confirmar** registra o desdobramento, **Editar** deixa você corrigir a proporção ou a data antes, e **Descartar** elimina a sugestão de vez. Quando a fonte de mercado não informa o desdobramento, a sugestão avisa que foi estimada pelo preço, então confira com a sua corretora. Se as suas operações já estão nas novas unidades, descarte. Criptomoedas e ativos sincronizados do banco não recebem sugestões.
+
 ### Importando Ordens da Corretora
 
 Em vez de digitar cada ordem, vá em **Importar → Investimentos** e envie o CSV da sua corretora: uma linha por ordem com **ticker, data, quantidade e preço**, quantidade negativa lida como venda. Mapeie as colunas como numa importação de extrato (há um modelo com a estrutura esperada), os tickers são resolvidos no provedor de preços, e ordens de um ticker que já está na carteira caem na posição existente. Cada execução fica listada com seu próprio histórico e pode ser desfeita.
@@ -83,6 +85,8 @@ Registre o que um ativo te paga: dividendos, JCP, juros, rendimentos distribuíd
 Cada provento guarda o valor bruto, o **imposto retido** e o líquido, além de uma data ex opcional. O imposto pode ser digitado como valor ou como porcentagem, como `15%`. Um crédito vinculado é lido como o valor líquido, a não ser que você marque **Este crédito é antes do imposto**. Ativos sincronizados do banco também aceitam proventos.
 
 Transferências e transações ignoradas não podem ser vinculadas. Um provento com data futura ou vinculado a um crédito pendente aparece como **Ainda não recebido**. Excluir o crédito também exclui os proventos vinculados a ele.
+
+Para vincular vários créditos de uma vez, selecione-os na página de Transações e clique em **Vincular a um ativo**. Cada crédito vira um provento próprio daquele ativo, pelo valor inteiro e na própria data, com o tipo e a alíquota de imposto que você escolher para todos. Créditos já vinculados, despesas, transferências e transações ignoradas ficam de fora, e o Securo diz quantos. Um crédito sem cotação na data dele continua selecionado, para você vincular sozinho e digitar o valor.
 
 Para proventos que voltam sempre, uma [regra](/pt-BR/docs/features/rules#ações) pode vincular os créditos por você.
 

@@ -59,6 +59,7 @@ On top of the [usual fields](/docs/features/plugins/authoring#the-manifest):
 | `network` | Every host the code may reach (`host` or `host:port`, no wildcards or IP addresses), each with a `purpose` |
 | `api_scopes` | Optional. What the code may read or change in the workspace, each with a `purpose` |
 | `contributes.integrations` | One or more integrations |
+| `contributes.notifications` | Optional, up to 20. What your integrations can tell people inside Securo (see [Notifications](#notifications)) |
 
 `network` and `api_scopes` are what the person agrees to: keep them to what the plugin needs, and write each `purpose` for someone deciding whether to trust you. Without `network`, the preview says nothing leaves their server.
 
@@ -89,6 +90,22 @@ Each routine has a `key`, a `name`, `every_minutes` (15 to 10080) and, optionall
   { "key": "cleanup", "name": "Weekly cleanup", "every_minutes": 10080, "timeout_seconds": 300 }
 ]
 ```
+
+### Notifications
+
+A plugin with an integration can put a notice in Securo's [notifications](/docs/features/notifications), for what the person should know when nothing failed: access that expires soon, or an item only they can fill in. Declare each kind in `contributes.notifications`, with a `key`, a `name`, an optional `description` and a `mode`:
+
+- `event`: told once. Returning it again does nothing
+- `condition`: lasts while the call keeps returning it, and ends when the call stops. If it goes on, the person is reminded after a week
+
+```json
+"notifications": [
+  { "key": "token_expiring", "name": "Access about to expire", "mode": "condition" },
+  { "key": "payout_failed", "name": "Payout failed", "mode": "event" }
+]
+```
+
+The plugin's page lists them before anyone installs it, and each person can turn each one off. Set `min_securo_version` to the first Securo that supports them, since an older one can't apply the manifest. See [Raising notifications](#raising-notifications) for how your code sends them.
 
 ### Scopes
 
@@ -146,6 +163,30 @@ Called for each of the integration's routines when it is due, and when someone c
 
 Routines and `sync` of one connection never run at the same time, so secrets one call refreshes are never overwritten by another. A routine that finds its connection busy waits for the next round. When someone saves new values on a connection that only runs routines, Securo runs every routine once right away, to tell whether the new keys work.
 
+### Raising notifications
+
+`sync` and `routine` can return `notifications` next to `state`:
+
+```python
+return {
+    "state": state,
+    "notifications": [
+        {
+            "kind": "token_expiring",
+            "key": "token",
+            "text": {"en": "Your access expires in 10 days.", "pt-BR": "Seu acesso expira em 10 dias."},
+            "link": {"connection": True},
+        }
+    ],
+}
+```
+
+- `kind` is a key you declared, and `key` (up to 100 characters) tells one notice apart from another of the same kind
+- `text` is one line of up to 300 characters, or one per language with `en` required. It shows as plain text, next to your plugin's name and the connection's
+- `link` is optional: `{"connection": true}` opens the plugin's page. An integration that `provides` records can also use `{"account": "<external id>"}` or `{"transaction": "<external id>"}`, with the id it synced
+
+Return `[]` when you looked and nothing holds, which ends the conditions that call raised. Leave `notifications` out when you didn't look, and they stay as they are. A call takes up to 20; the rest, and any malformed entry, are dropped with a log line and don't fail the call. A call that fails raises nothing.
+
 ### Signing in (`auth: "oauth"`)
 
 - `oauth_url(params, context)` gets `redirect_uri` and `state`, and returns `{"url": "https://..."}`: the service's sign-in link, with that state and return address
@@ -160,6 +201,8 @@ With `api_scopes`, send `context.securo["token"]` as a bearer token to `context.
 ### `report(params, context)`
 
 Called each time someone opens a tab for one of the plugin's [code reports](/docs/features/plugins/authoring#reports). `params` has `report` (the report's key), `start_date` and `end_date` (the period the viewer picked), `today`, `currency`, `lang`, `account_ids` (`None` for all accounts) and `data`: the `inputs` the report declared, read for that workspace, period and accounts. It gets at most 20,000 transactions a run.
+
+Two inputs cover investments. `assets` is every holding, archived and sold ones included, and `asset_transactions` is every buy, sell and split, in the order Securo replays them. Both ignore the report's period, because an average cost needs every trade since the first buy. Units and unit prices come as decimal strings and money in cents. In a workspace with the assets module off, both lists are empty.
 
 Return a view: a list of `blocks` laid on a 12-column grid by their `width`. Blocks are `kpi`, `chart`, `heatmap`, `treemap`, `sankey`, `waterfall`, `progress`, `table` and `text`. A view is data only (no HTML, script, style or URL, colors as `#RRGGBB`) and is checked against the [limits of a plugin report](/docs/features/plugins/authoring#limits-of-a-plugin-report) before anyone sees it. An exception or a view that doesn't pass shows on the tab as a failure (502).
 

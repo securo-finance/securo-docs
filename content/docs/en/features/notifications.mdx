@@ -24,9 +24,10 @@ The bell sits in the top bar, with the number of unread notifications. It opens 
 | Backups | A scheduled [backup](/docs/deployment/docker#backups) failed, until one works |
 | Detected recurring | A sync or an import found [repeating bills](/docs/features/recurring#detected-recurring-items) and added them to Recurring |
 | Categories suggested by the agent | The agent picked categories for transactions [no rule matched](/docs/features/rules#when-no-rule-matches), and they wait for your answer |
+| Plugins | An installed [plugin](/docs/features/plugins) has something to tell you, in its own words. Each plugin declares its notices, and its page lists them |
 
 Each kind follows its module, so a workspace without budgets never hears about budgets. Budgets and group notices reach viewers too; the rest goes to whoever can act on it (owners, editors and managers). Budgets are counted in your own currency and with your own share. Budgets, bills, reminders, matches, invoices and backups are checked every hour, so they can take up to an hour to show up or clear.
 
 ## Preferences
 
-Under **Preferences** you switch each kind on or off for the current workspace. They are yours alone: the other members keep their own choices.
+Under **Preferences** you switch each kind on or off for the current workspace. They are yours alone: the other members keep their own choices. Notices from plugins are listed under each plugin's name.
