@@ -412,6 +412,13 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **Every form reads amounts in your number format,** the one set under **Admin Settings → Number format**: `1.234,56` or `1,234.56`. An amount with misplaced thousands separators, like `1.2345` where the dot groups thousands, is refused instead of being saved as another number
 - **Running the backend outside Docker needs Python 3.11.5 or newer.** The Docker images are unchanged
 
+### Updating to v0.29.0
+
+- **The update runs migrations 172 to 175.** They add columns and tables for expected payees on recurring bills, your own names for holdings, holding income and transactions hidden from the dashboard. Back up your database first (see [Backups](#backups))
+- **Investment returns of past periods may change.** Dividends and other income recorded on your holdings now count in returns (see [Assets](/docs/features/assets#how-income-counts-in-returns)), and price falls of a synced bond that has no unit price in its older values are no longer read as withdrawals
+- **A card bill's paid status may change** on the account page: a payment listed on two neighbouring bills counts once (see [Accounts](/docs/features/accounts#credit-cards))
+- **Coming from an older version,** read the notes above on `BACKEND_PORT=127.0.0.1:8000` and on setting `POSTGRES_PASSWORD` before you update
+
 ## Monitoring
 
 Check logs for any issues:

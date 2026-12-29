@@ -54,7 +54,7 @@ The recurring transactions page shows a table with all your schedules:
 | Frequency  | How often it repeats                           |
 | Next Date  | When the next transaction will be generated    |
 | Status     | Active or paused                               |
-| Actions    | Edit, duplicate or delete the schedule         |
+| Actions    | Generate now, edit, duplicate or delete the schedule |
 
 **Duplicate** opens the form filled with everything from that schedule, including its due day, holidays and matching settings, with the start date set to today and no end date. Change what is different and save: it creates a new schedule and leaves the original alone. A copy of a paused schedule starts paused.
 
@@ -70,6 +70,8 @@ A bill that covers more than one kind of spending, like an internet and streamin
 ## Generating Pending Transactions
 
 Click **Generate Pending** to create all overdue recurring transactions at once. This is useful if you haven't opened Securo in a few days and need to catch up, or for schedules whose auto-generate toggle is off.
+
+To put a single bill on the books before its date, click **Generate now** on its row. Securo creates the next occurrence and moves the schedule on by one period; if a charge already paid that occurrence, it is linked instead of added twice. The transaction carries the scheduled date, so edit it if you paid on another day. Each click settles one occurrence, also when several are overdue. Deleting the transaction afterwards doesn't move the schedule back. The button is disabled on a paused schedule.
 
 ## Linking to Real Transactions
 
