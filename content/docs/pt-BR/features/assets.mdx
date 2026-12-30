@@ -129,6 +129,7 @@ Se você conectar uma corretora ou conta de investimentos por meio da [Sincroniz
 - Recebem o preço de mercado quando o provedor informa o código. O Pluggy envia o código da B3 de ações, units, FIIs, ETFs e BDRs em reais, e o Securo vincula o ticker de mercado (`PETR4.SA`) depois de conferir uma cotação ao vivo. A conexão continua dona da quantidade; o ticker traz o preço de mercado, o logo e a atualização diária. Um código que você vinculou nunca é trocado, e quando a busca falha o ativo fica com o valor do banco e tenta de novo na próxima sincronização
 - Podem ser vinculados a um código à mão quando essa detecção não acha nenhum: **Vincular código** numa ação, fundo ou ETF sincronizado abre uma busca, e **Usar o valor do banco** volta ao valor do provedor. Compras e importações de ordens desse ticker nunca caem no ativo sincronizado
 - São arquivados quando o provedor deixa de enviá-los, com esse dia como data de venda, a não ser que já haja uma. Eles saem dos totais atuais, mas os meses em que você os teve continuam no gráfico do portfólio e no patrimônio líquido. Restaurar o ativo apaga a data que a sincronização definiu
+- Continuam abertos quando o Pluggy os informa como totalmente resgatados e nada comprova uma venda, já que ele informa a mesma coisa quando não consegue ler o banco. O ativo segue contando pelo valor que tinha, marcado como **Último valor conhecido**, e se atualiza sozinho se o banco voltar a mostrá-lo. Operações que zeram a posição, ou um vencimento que já passou com o banco lido por completo depois dele, encerram o ativo por você. Se você vendeu ou resgatou mesmo, clique em **Registrar venda** nos detalhes, com a data e, se quiser, o valor recebido, para o dinheiro não contar duas vezes. **Desfazer venda**, no menu da linha, volta atrás. Ativos que uma versão anterior encerrou assim não são reabertos
 
 Você ainda pode renomear uma carteira sincronizada, mover ativos sincronizados entre carteiras e excluir um ativo sincronizado. Se a importação de ativos estiver ligada nessa conexão, a próxima sincronização traz o ativo de volta; desligue a importação de ativos nas configurações da conexão para que ele continue excluído.
 
@@ -147,6 +148,8 @@ Mude para **Por Carteira** ou **Por Ativo** para detalhar o valor. No modo **Emp
 Escolha o período acima do gráfico: **3M**, **6M**, **YTD**, **1A**, **3A**, **5A** ou **Tudo** (o padrão). O gráfico, o investido líquido e o ganho ou perda passam a cobrir só esse período, e o navegador guarda a sua escolha para a próxima visita.
 
 Os ativos com preço de mercado são cotados de novo periodicamente. Para fazer isso agora, clique em **Atualizar preços** no topo da página: todos os ativos com preço de mercado do workspace são cotados de novo, e uma mensagem diz quantos preços foram atualizados e quantos ficaram sem cotação nova. Se o provedor de cotações começar a limitar as requisições, os preços já atualizados ficam; tente de novo em um minuto.
+
+Cada preço é guardado no pregão a que pertence. Antes de o mercado abrir, no fim de semana ou num feriado, o último fechamento vai para o dia dele, e não para hoje, então o gráfico e a Performance ficam alinhados com os índices de comparação. A maioria dos valores que versões anteriores guardaram com um dia de atraso não é corrigida.
 
 ## Performance da Carteira
 
