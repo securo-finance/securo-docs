@@ -419,6 +419,14 @@ v0.22.0 hardens `docker-compose.prod.yml`. Check your `.env` **before** you run 
 - **A card bill's paid status may change** on the account page: a payment listed on two neighbouring bills counts once (see [Accounts](/docs/features/accounts#credit-cards))
 - **Coming from an older version,** read the notes above on `BACKEND_PORT=127.0.0.1:8000` and on setting `POSTGRES_PASSWORD` before you update
 
+### Updating to v0.30.0
+
+- **The update runs migrations 176 to 183.** They add tables and columns for suggested stock splits, asset classes, deleted synced transactions, plugin notifications, price days and fiscal documents. Back up your database first (see [Backups](#backups))
+- **Backups made in the app after the update can't be restored on v0.29.0 or older,** because the backup format changed. The ones you already have can still be restored on this version. A backup never carries the certificate used for [fiscal documents](/docs/features/fiscal-documents), so add it again after a restore
+- **The portfolio chart and the returns may change a little.** They now end today, at today's exchange rate, and each market price is kept on the trading day it is from (see [Assets](/docs/features/assets#portfolio-value))
+- **Single sign-on now accepts returning to the Securo app,** at `com.usesecuro.securoapp://oidc`. To refuse it, set `OIDC_APP_REDIRECT_URIS` to an empty value (see [Security](/docs/features/security#signing-in-from-a-mobile-app))
+- **Issuing the Brazilian service invoice (NFS-e) is off by default.** `FISCAL_DOCUMENTS_ENABLED=true` turns it on
+
 ## Monitoring
 
 Check logs for any issues:

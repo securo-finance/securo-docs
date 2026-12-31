@@ -69,6 +69,8 @@ The **Period return** column shows how each holding did in the period picked for
 
 When a stock splits, record a **split** in the same ledger instead of editing past orders. A split is written as old units → new units: a 100-for-1 split is 1 → 100, a 1-for-10 reverse split is 10 → 1. Date it on the first day the holding trades at the new price. Securo rescales the units held and the average price from that date on, so the cost basis stays the same. Splits are available for market-priced holdings without a bank connection, can't be dated in the future, and a split or a buy that a later sale depends on can't be deleted.
 
+When a price refresh sees a holding's price move by 1.4x or more, Securo checks whether it was a split. If it looks like one, the holding shows **Possible split** with the ratio, the date, and the units and average price you would end up with. Nothing changes until you answer: **Confirm** records the split, **Edit** lets you correct the ratio or the date first, and **Dismiss** drops the suggestion for good. When the market source doesn't list the split, the suggestion says it was estimated from the price, so check it with your broker. If your trades are already in the new units, dismiss it. Crypto and holdings synced from a bank get no suggestions.
+
 ### Importing Orders From a Broker
 
 Instead of typing each order, go to **Import → Investments** and upload your broker's CSV: one row per order with **ticker, date, quantity and price**, a negative quantity read as a sale. Map the columns like a statement import (a template with the expected structure is available), tickers are resolved against the price provider, and orders for a ticker already in your portfolio land on the existing holding. Every run is listed with its own history and can be undone.
@@ -83,6 +85,8 @@ Record what a holding pays you: dividends, interest on equity (JCP), interest, d
 Each payout keeps the gross amount, the **tax withheld** and the net, plus an optional ex-dividend date. The tax can be typed as an amount or as a percentage, like `15%`. A linked credit is read as the net amount unless you check **This credit is before tax**. Holdings synced from a bank accept payouts too.
 
 Transfers and ignored transactions can't be linked. A payout dated in the future or linked to a pending credit shows **Not received yet**. Deleting the credit also deletes the payouts linked to it.
+
+To link several credits at once, select them on the Transactions page and click **Link to a holding**. Each credit becomes its own payout on that holding, for its whole amount and on its own date, with the type and tax rate you pick for all of them. Credits already linked, expenses, transfers and ignored transactions are left out, and Securo says how many. A credit with no exchange rate for its date stays selected, so you can link it on its own and type the amount.
 
 For payouts that come back regularly, a [rule](/docs/features/rules#actions) can link the credits for you.
 
@@ -125,6 +129,7 @@ If you connect a brokerage or investment account through [Bank Sync](/docs/featu
 - Are priced from the market when the provider reports a ticker. Pluggy sends the B3 code of stocks, units, FIIs, ETFs and BDRs in reais, and Securo links its market ticker (`PETR4.SA`) after checking it against a live quote. The connection keeps the quantity; the ticker brings the market price, the logo and the daily price refresh. A ticker you linked yourself is never replaced, and a failed lookup keeps the value the bank reports and tries again on the next sync
 - Can be linked to a ticker by hand when that detection doesn't find one: **Link ticker** on a synced stock, fund or ETF opens a search, and **Use the bank's value** goes back to the provider's valuation. Buys and order imports for that ticker never land on the synced holding
 - Are archived when the provider stops sending them, with that day as the sale date unless one is already set. They leave the current totals, but the months you held them stay in the portfolio chart and in net worth. Restoring the asset clears the date the sync set
+- Stay open when Pluggy reports them as fully withdrawn and nothing proves a sale, since it reports the same thing when the bank can't be read. The holding keeps counting at its value, marked **Last known value**, and updates by itself if the bank shows it again. Trades that empty the position, or a maturity date that has passed with the bank fully read after it, close it for you. If you did sell or redeem it, click **Record sale** in its details, with the date and, if you like, the amount received, so the money isn't counted twice. **Undo sale** in the row's menu takes that back. Holdings an earlier version closed this way are not reopened
 
 You can still rename a synced wallet, move synced assets between wallets, and delete a synced asset. If asset import is on for that connection, the next sync brings it back; turn asset import off in the connection settings to keep it deleted.
 
@@ -143,6 +148,8 @@ Switch to **By Wallet** or **By Asset** to break the value down. In **Stacked** 
 Pick the period above the chart: **3M**, **6M**, **YTD**, **1Y**, **3Y**, **5Y** or **All** (the default). The chart, the net invested and the gain or loss then cover only that period, and the browser remembers your choice for the next visit.
 
 Market-priced assets are re-quoted on a schedule. To do it now, click **Refresh prices** in the page header: every market-priced asset of the workspace is quoted again, and a message says how many prices were updated and how many had no new quote. If the market data source starts rate-limiting, the prices already updated are kept; try again in a minute.
+
+Each price is stored on the trading day it is from. Before the market opens, on a weekend or on a holiday, the latest close goes on its own day instead of today's, so the chart and Performance line up with the benchmarks. Most values stored a day late by earlier versions are not corrected.
 
 ## Portfolio Performance
 

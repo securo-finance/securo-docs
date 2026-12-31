@@ -10,6 +10,7 @@
     "collections",
     "transactions",
     "invoices",
+    "fiscal-documents",
     "groups",
     "categories",
     "budgets",

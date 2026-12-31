@@ -46,6 +46,12 @@ The login page gains a "Continue with ..." button named after your provider. Aut
 
 Signing out of a session that came through SSO also ends the session at the provider, so the next sign-in asks for credentials again instead of going straight back in as the previous user. Securo sends the browser to the provider's `end_session_endpoint` from the discovery document; set `OIDC_LOGOUT_URL` when your provider doesn't publish one or you want another address (Keycloak: `https://id.example.com/realms/main/protocol/openid-connect/logout`). A password or passkey sign-in never touches the provider, and a provider with neither keeps signing out of Securo only.
 
+### Signing in from a mobile app
+
+A native app can use the same provider: sign-in opens in the phone's browser and returns to the app with a one-time code, never with the session itself. `OIDC_APP_REDIRECT_URIS` lists the app addresses allowed to receive it, comma-separated and matched exactly. Unset, it allows the Securo app (`com.usesecuro.securoapp://oidc`); set but empty, it refuses every app. There is nothing to add in your provider, which still returns to Securo's own callback. On Kubernetes the value is `config.oidcAppRedirectUris`.
+
+An app offers this sign-in only when its version supports it and the server lists its address.
+
 ### Linking existing accounts
 
 An account that already exists in Securo, created with a password, is never linked to an OIDC identity automatically. The first SSO login of such a user is rejected until you choose a linking policy with `OIDC_EXISTING_USER_LINK_MODE`:

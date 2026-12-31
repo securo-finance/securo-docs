@@ -1,0 +1,100 @@
+---
+title: Fiscal Documents (NFS-e)
+description: Issue the Brazilian electronic service invoice (NFS-e) from an invoice in Securo, follow it, download it and cancel it.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+A company in Brazil that bills for services also has to issue an **NFS-e**, the electronic service invoice. Securo issues it straight from the [invoice](/docs/features/invoices) you already wrote, through the government's national system, signed with your company's own certificate.
+
+## What You Need
+
+- A **Business** workspace whose **tax jurisdiction** is Brazil. See [Workspaces](/docs/features/workspaces)
+- A company with a CNPJ, in a city whose companies issue through the national NFS-e system. Setup tells you when yours doesn't
+- The company's **A1 digital certificate** (e-CNPJ), a `.pfx` or `.p12` file, and its password
+
+Only services are covered. Not available yet:
+
+- Documents for goods (NF-e and NFC-e)
+- Services tied to a construction site or an event
+- Deductions from the tax base, immunity, city tax benefits and intermediaries
+- Companies that issue with a CPF
+
+## Turning It On
+
+It is off by default. Whoever runs the instance sets this in `.env` and recreates the containers with `docker compose up -d`:
+
+```ini
+FISCAL_DOCUMENTS_ENABLED=true
+```
+
+On Kubernetes the chart has no value of its own for it: add the variable to `extraEnv` of `backend`, `celeryWorker` and `celeryBeat`.
+
+Then each workspace turns it on for itself. Open **Invoices → Invoice settings**, click **Configure** next to **Fiscal documents**, and turn on **Issue fiscal documents from your invoices**.
+
+## Setting Up Your Company
+
+Setup has four steps, each saved as you finish it:
+
+1. **Your company**: the CNPJ that issues and the city where it is registered
+2. **How you pay taxes**: MEI, Simples Nacional, or Lucro Presumido / Lucro Real, with the rates that go with it. Your accountant has these numbers
+3. **What you do**: the service that goes on most of your documents. Search for it in Portuguese, in your own words. You can pick another one on each invoice
+4. **Digital certificate**: the file and its password
+
+**Test connection** checks that the certificate is accepted and that your city issues through the national system. It issues nothing.
+
+The certificate is stored encrypted with a key derived from the instance's `SECRET_KEY`, is used only to issue, and can't be downloaded. [Backups](/docs/deployment/docker) never carry it, so add it again after restoring one.
+
+### Test Mode First
+
+A workspace starts in **test mode**: what you issue goes to the government's test environment, has no legal value and creates no tax. In that environment the client's CPF or CNPJ still has to exist in the national registry. When you are ready, **Start issuing for real** asks for confirmation and switches to production.
+
+<Callout type="warn">
+The government's test environment has accepted documents from a Simples Nacional company. Documents from a MEI or from a company outside the Simples were only checked against the official schemas and rules. In either case, issue in test mode and show the result to your accountant before going live.
+</Callout>
+
+## Issuing
+
+Open an issued invoice and click **Issue fiscal document**. One screen shows the client, the service, the amount and the taxes, and asks for whatever is missing before anything is sent. What you correct about the client or the service is remembered for next time.
+
+- **Taxes the client withholds**: turn on **The client withholds the ISS** or **The client withholds federal taxes** only if the client told you they will. In production, each withheld amount becomes a [deduction](/docs/features/invoices#deductions) on the invoice, so receiving the rest settles it. When the invoice is in [installments](/docs/features/invoices#installments), each one carries its share
+- **Clients abroad**: say whether the service is an export. For an invoice in another currency, you type the exchange rate to reais
+- **One service per document**: line items with the same service are added up. Put different services, or services and products, in separate invoices
+- **Tax on top of the price**: an NFS-e has the tax inside the price, so an invoice that adds it on top has to be edited first
+
+You can leave the page while the document is being issued. If the government's system is down, Securo keeps trying for up to 24 hours. If an answer gets lost, it asks whether the document was issued before sending anything again, so nothing is issued twice.
+
+A refused document shows the reason in plain words, with the original message below it. **Fix and issue again** opens it for correction and keeps the same number.
+
+### Issuing Automatically
+
+Under **When to issue**, choose between:
+
+- **Only when I click** (default)
+- **By itself, when I issue the invoice**, recurring invoices included. It counts from then on, and earlier invoices stay as they are. If something is missing, the invoice still goes out and shows what to fill in
+
+Moving from test mode to production switches the automatic mode off, and turning it on in production asks for confirmation.
+
+### Which Sales Need One
+
+**What each thing you sell generates** sets the workspace default for services and for products. A product, a line or a whole invoice can say otherwise, including that no document is needed.
+
+## Following and Downloading
+
+A card on the invoice shows how the document stands, with the PDF, the XML, the access key and a link to check it on the government's site.
+
+The **Fiscal documents** button on the Invoices page lists all of them. Filter by period or by status (**To fix**, **In progress**, **Issued**, **Cancelled**), search by client, number or key, and use **Download XML and PDF** to get a whole period in one file for your accountant. The invoice list can also be filtered to the ones with **No document**.
+
+Members with the viewer role can see and download documents, but not issue or cancel them.
+
+## Cancelling
+
+**Cancel document** asks for a reason and a sentence explaining it, which goes on the government's record. It can't be undone, and the document stays valid until the cancellation is confirmed. The invoice itself doesn't change, and you can issue another document from it. Any deductions the document created are taken back.
+
+Each city sets its own deadline and limits for cancelling. When it refuses, Securo says why and points you to the city, which may still cancel it on request.
+
+An invoice with a valid document issued in production can't be voided: cancel the document first. An invoice that ever asked for a document can't be deleted.
+
+## What Is Sent, and Where
+
+Securo contacts only the government's own services (`sefin.nfse.gov.br` and `adn.nfse.gov.br`, or their test counterparts), and only while someone is setting up, issuing, checking or cancelling a document, or while one is still waiting for its answer. What is sent is what the document requires, your client's details included. The PDF is drawn on your own server.

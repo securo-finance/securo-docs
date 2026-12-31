@@ -46,6 +46,12 @@ A página de login ganha um botão "Continuar com ..." com o nome do seu provedo
 
 Sair de uma sessão que entrou pelo SSO também encerra a sessão no provedor, então o próximo login pede as credenciais de novo em vez de entrar direto como o usuário anterior. O Securo manda o navegador para o `end_session_endpoint` do documento de discovery; defina `OIDC_LOGOUT_URL` quando o seu provedor não publicar um ou quando você quiser outro endereço (Keycloak: `https://id.example.com/realms/main/protocol/openid-connect/logout`). Um login com senha ou passkey nunca mexe no provedor, e um provedor sem nenhum dos dois continua saindo só do Securo.
 
+### Entrando por um app de celular
+
+Um app nativo pode usar o mesmo provedor: o login abre no navegador do celular e volta para o app com um código de uso único, nunca com a sessão em si. `OIDC_APP_REDIRECT_URIS` lista os endereços de app que podem recebê-lo, separados por vírgula e comparados exatamente. Sem definir, vale o app do Securo (`com.usesecuro.securoapp://oidc`); definida e vazia, recusa todos os apps. Não há nada a acrescentar no provedor, que continua voltando para o callback do próprio Securo. No Kubernetes, o valor é `config.oidcAppRedirectUris`.
+
+Um app só oferece esse login quando a versão dele tem suporte e o servidor lista o endereço dele.
+
 ### Vinculando contas existentes
 
 Uma conta que já existe no Securo, criada com senha, nunca é vinculada a uma identidade OIDC automaticamente. O primeiro login por SSO desse usuário é recusado até você escolher uma política de vínculo com `OIDC_EXISTING_USER_LINK_MODE`:

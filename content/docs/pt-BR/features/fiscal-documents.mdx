@@ -1,0 +1,100 @@
+---
+title: Notas fiscais (NFS-e)
+description: Emita a nota fiscal de serviço (NFS-e) a partir de uma cobrança do Securo, acompanhe, baixe e cancele.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Uma empresa brasileira que cobra por serviços também precisa emitir a **NFS-e**, a nota fiscal de serviço eletrônica. O Securo emite a nota direto da [cobrança](/pt-BR/docs/features/invoices) que você já escreveu, pelo sistema nacional do governo, assinada com o certificado da sua própria empresa.
+
+## O Que Você Precisa
+
+- Um workspace de **Negócios** com a **jurisdição fiscal** Brasil. Veja [Workspaces](/pt-BR/docs/features/workspaces)
+- Uma empresa com CNPJ, numa cidade cujas empresas emitem pelo sistema nacional da NFS-e. A configuração avisa quando a sua não emite
+- O **certificado digital A1** da empresa (e-CNPJ), um arquivo `.pfx` ou `.p12`, e a senha dele
+
+Só serviços são atendidos. Ainda não dá para emitir:
+
+- Notas de produtos (NF-e e NFC-e)
+- Serviços ligados a uma obra ou a um evento
+- Notas com dedução da base de cálculo, imunidade, benefício municipal ou intermediário
+- Notas de quem emite com CPF
+
+## Ligando
+
+O recurso vem desligado. Quem administra a instância define isto no `.env` e recria os contêineres com `docker compose up -d`:
+
+```ini
+FISCAL_DOCUMENTS_ENABLED=true
+```
+
+No Kubernetes, o chart não tem um valor próprio para isso: acrescente a variável ao `extraEnv` de `backend`, `celeryWorker` e `celeryBeat`.
+
+Depois, cada workspace liga para si. Abra **Cobranças → Configurações de cobrança**, clique em **Configurar** ao lado de **Notas fiscais** e ligue **Emitir nota fiscal das suas cobranças**.
+
+## Configurando a Empresa
+
+A configuração tem quatro passos, e cada um é salvo quando você termina:
+
+1. **Sua empresa**: o CNPJ que emite e a cidade em que ele está registrado
+2. **Como você paga impostos**: MEI, Simples Nacional, ou Lucro Presumido / Lucro Real, com as alíquotas de cada caso. Seu contador tem esses números
+3. **O que você faz**: o serviço que vai na maioria das suas notas. Busque com as suas palavras. Dá para escolher outro em cada cobrança
+4. **Certificado digital**: o arquivo e a senha
+
+**Testar conexão** confere se o certificado é aceito e se a sua cidade emite pelo sistema nacional. Nenhuma nota é emitida.
+
+O certificado fica criptografado com uma chave derivada da `SECRET_KEY` da instância, é usado só para emitir e não pode ser baixado. Os [backups](/pt-BR/docs/deployment/docker) nunca o levam, então coloque-o de novo depois de restaurar um.
+
+### Primeiro, o Modo de Teste
+
+O workspace começa no **modo de teste**: o que você emite vai para o ambiente de testes do governo, não tem valor legal e não gera imposto. Mesmo nele, o CPF ou CNPJ do cliente precisa existir no cadastro nacional. Quando estiver tudo certo, **Começar a emitir de verdade** pede uma confirmação e passa para a produção.
+
+<Callout type="warn">
+O ambiente de testes do governo já aceitou notas de uma empresa do Simples Nacional. Notas de MEI ou de empresa fora do Simples só foram conferidas com os esquemas e as regras oficiais. Nesses dois casos, emita no modo de teste e mostre o resultado ao seu contador antes de emitir de verdade.
+</Callout>
+
+## Emitindo
+
+Abra uma cobrança emitida e clique em **Emitir nota fiscal**. Uma única tela mostra o cliente, o serviço, o valor e os impostos, e pede o que estiver faltando antes de enviar qualquer coisa. O que você corrige sobre o cliente ou o serviço fica salvo para a próxima vez.
+
+- **Impostos retidos pelo cliente**: ligue **O cliente retém o ISS** ou **O cliente retém impostos federais** só se o cliente avisou que vai reter. Em produção, cada valor retido vira um [desconto](/pt-BR/docs/features/invoices#descontos) na cobrança, então receber o restante a quita. Quando a cobrança é em [parcelas](/pt-BR/docs/features/invoices#parcelamento-para-o-cliente), cada uma leva a sua parte
+- **Clientes fora do Brasil**: diga se o serviço é uma exportação. Numa cobrança em outra moeda, você digita a cotação para o real
+- **Um serviço por nota**: itens com o mesmo serviço são somados. Coloque serviços diferentes, ou serviços e produtos, em cobranças separadas
+- **Imposto somado ao preço**: na NFS-e o imposto já está dentro do preço, então uma cobrança que o soma por fora precisa ser editada antes
+
+Você pode sair da página enquanto a nota é emitida. Se o sistema do governo estiver fora do ar, o Securo continua tentando por até 24 horas. Se uma resposta se perder, ele pergunta se a nota saiu antes de enviar de novo, então nada é emitido duas vezes.
+
+Uma nota recusada mostra o motivo em palavras simples, com a mensagem original logo abaixo. **Corrigir e emitir de novo** abre a nota para correção e mantém o mesmo número.
+
+### Emissão Automática
+
+Em **Quando emitir**, escolha entre:
+
+- **Só quando eu clicar** (padrão)
+- **Automaticamente, ao emitir a cobrança**, inclusive nas recorrentes. Vale dali em diante, e as cobranças anteriores ficam como estão. Se faltar algum dado, a cobrança sai mesmo assim e mostra o que completar
+
+Passar do modo de teste para a produção desliga a emissão automática, e ligá-la em produção pede uma confirmação.
+
+### Quais Vendas Precisam de Nota
+
+**O que cada venda gera** define o padrão do workspace para serviços e para produtos. Um produto, um item ou a cobrança inteira pode dizer outra coisa, inclusive que não precisa de nota.
+
+## Acompanhando e Baixando
+
+Um cartão na cobrança mostra a situação da nota, com o PDF, o XML, a chave de acesso e um link para conferir no site do governo.
+
+O botão **Notas fiscais**, na página de Cobranças, lista todas elas. Filtre por período ou por situação (**Para corrigir**, **Em andamento**, **Emitidas**, **Canceladas**), busque por cliente, número ou chave, e use **Baixar XML e PDF** para levar um período inteiro num só arquivo para o contador. A lista de cobranças também pode mostrar só as que estão **Sem nota**.
+
+Quem tem o papel de Visualizador vê e baixa as notas, mas não emite nem cancela.
+
+## Cancelando
+
+**Cancelar nota** pede um motivo e uma frase de explicação, que fica registrada no governo. Não dá para desfazer, e a nota continua valendo até o cancelamento ser confirmado. A cobrança em si não muda, e você pode emitir outra nota a partir dela. Os descontos que a nota criou são retirados.
+
+Cada cidade define o próprio prazo e os próprios limites para cancelar. Quando ela recusa, o Securo diz o motivo e indica procurar a prefeitura, que ainda pode cancelar a pedido.
+
+Uma cobrança com nota válida emitida em produção não pode ser cancelada: cancele a nota primeiro. Uma cobrança que já teve uma nota pedida não pode ser excluída.
+
+## O Que É Enviado, e Para Onde
+
+O Securo fala só com os serviços do próprio governo (`sefin.nfse.gov.br` e `adn.nfse.gov.br`, ou os equivalentes de teste), e só quando alguém configura, emite, confere ou cancela uma nota, ou enquanto uma ainda espera resposta. O que é enviado é o que a nota exige, inclusive os dados do seu cliente. O PDF é gerado no seu próprio servidor.

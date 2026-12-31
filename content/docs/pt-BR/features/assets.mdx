@@ -69,6 +69,8 @@ A coluna **Retorno no período** mostra como cada ativo foi no período escolhid
 
 Quando uma ação passa por desdobramento (ou grupamento), registre um **desdobramento** no mesmo livro em vez de editar as ordens antigas. Ele é escrito como cotas antigas → cotas novas: um desdobramento de 1 para 100 é 1 → 100, um grupamento de 10 para 1 é 10 → 1. Use como data o primeiro dia em que o papel negocia no novo preço. O Securo reajusta a quantidade em carteira e o preço médio a partir dessa data, então o custo de aquisição não muda. Desdobramentos estão disponíveis para posições com preço de mercado sem conexão bancária, não podem ter data no futuro, e um desdobramento ou uma compra de que uma venda posterior depende não pode ser excluído.
 
+Quando uma atualização de preços vê o preço de um ativo mudar 1,4 vez ou mais, o Securo confere se foi um desdobramento. Se parecer que sim, o ativo mostra **Possível desdobramento** com a proporção, a data e as unidades e o preço médio que você passaria a ter. Nada muda até você responder: **Confirmar** registra o desdobramento, **Editar** deixa você corrigir a proporção ou a data antes, e **Descartar** elimina a sugestão de vez. Quando a fonte de mercado não informa o desdobramento, a sugestão avisa que foi estimada pelo preço, então confira com a sua corretora. Se as suas operações já estão nas novas unidades, descarte. Criptomoedas e ativos sincronizados do banco não recebem sugestões.
+
 ### Importando Ordens da Corretora
 
 Em vez de digitar cada ordem, vá em **Importar → Investimentos** e envie o CSV da sua corretora: uma linha por ordem com **ticker, data, quantidade e preço**, quantidade negativa lida como venda. Mapeie as colunas como numa importação de extrato (há um modelo com a estrutura esperada), os tickers são resolvidos no provedor de preços, e ordens de um ticker que já está na carteira caem na posição existente. Cada execução fica listada com seu próprio histórico e pode ser desfeita.
@@ -83,6 +85,8 @@ Registre o que um ativo te paga: dividendos, JCP, juros, rendimentos distribuíd
 Cada provento guarda o valor bruto, o **imposto retido** e o líquido, além de uma data ex opcional. O imposto pode ser digitado como valor ou como porcentagem, como `15%`. Um crédito vinculado é lido como o valor líquido, a não ser que você marque **Este crédito é antes do imposto**. Ativos sincronizados do banco também aceitam proventos.
 
 Transferências e transações ignoradas não podem ser vinculadas. Um provento com data futura ou vinculado a um crédito pendente aparece como **Ainda não recebido**. Excluir o crédito também exclui os proventos vinculados a ele.
+
+Para vincular vários créditos de uma vez, selecione-os na página de Transações e clique em **Vincular a um ativo**. Cada crédito vira um provento próprio daquele ativo, pelo valor inteiro e na própria data, com o tipo e a alíquota de imposto que você escolher para todos. Créditos já vinculados, despesas, transferências e transações ignoradas ficam de fora, e o Securo diz quantos. Um crédito sem cotação na data dele continua selecionado, para você vincular sozinho e digitar o valor.
 
 Para proventos que voltam sempre, uma [regra](/pt-BR/docs/features/rules#ações) pode vincular os créditos por você.
 
@@ -125,6 +129,7 @@ Se você conectar uma corretora ou conta de investimentos por meio da [Sincroniz
 - Recebem o preço de mercado quando o provedor informa o código. O Pluggy envia o código da B3 de ações, units, FIIs, ETFs e BDRs em reais, e o Securo vincula o ticker de mercado (`PETR4.SA`) depois de conferir uma cotação ao vivo. A conexão continua dona da quantidade; o ticker traz o preço de mercado, o logo e a atualização diária. Um código que você vinculou nunca é trocado, e quando a busca falha o ativo fica com o valor do banco e tenta de novo na próxima sincronização
 - Podem ser vinculados a um código à mão quando essa detecção não acha nenhum: **Vincular código** numa ação, fundo ou ETF sincronizado abre uma busca, e **Usar o valor do banco** volta ao valor do provedor. Compras e importações de ordens desse ticker nunca caem no ativo sincronizado
 - São arquivados quando o provedor deixa de enviá-los, com esse dia como data de venda, a não ser que já haja uma. Eles saem dos totais atuais, mas os meses em que você os teve continuam no gráfico do portfólio e no patrimônio líquido. Restaurar o ativo apaga a data que a sincronização definiu
+- Continuam abertos quando o Pluggy os informa como totalmente resgatados e nada comprova uma venda, já que ele informa a mesma coisa quando não consegue ler o banco. O ativo segue contando pelo valor que tinha, marcado como **Último valor conhecido**, e se atualiza sozinho se o banco voltar a mostrá-lo. Operações que zeram a posição, ou um vencimento que já passou com o banco lido por completo depois dele, encerram o ativo por você. Se você vendeu ou resgatou mesmo, clique em **Registrar venda** nos detalhes, com a data e, se quiser, o valor recebido, para o dinheiro não contar duas vezes. **Desfazer venda**, no menu da linha, volta atrás. Ativos que uma versão anterior encerrou assim não são reabertos
 
 Você ainda pode renomear uma carteira sincronizada, mover ativos sincronizados entre carteiras e excluir um ativo sincronizado. Se a importação de ativos estiver ligada nessa conexão, a próxima sincronização traz o ativo de volta; desligue a importação de ativos nas configurações da conexão para que ele continue excluído.
 
@@ -143,6 +148,8 @@ Mude para **Por Carteira** ou **Por Ativo** para detalhar o valor. No modo **Emp
 Escolha o período acima do gráfico: **3M**, **6M**, **YTD**, **1A**, **3A**, **5A** ou **Tudo** (o padrão). O gráfico, o investido líquido e o ganho ou perda passam a cobrir só esse período, e o navegador guarda a sua escolha para a próxima visita.
 
 Os ativos com preço de mercado são cotados de novo periodicamente. Para fazer isso agora, clique em **Atualizar preços** no topo da página: todos os ativos com preço de mercado do workspace são cotados de novo, e uma mensagem diz quantos preços foram atualizados e quantos ficaram sem cotação nova. Se o provedor de cotações começar a limitar as requisições, os preços já atualizados ficam; tente de novo em um minuto.
+
+Cada preço é guardado no pregão a que pertence. Antes de o mercado abrir, no fim de semana ou num feriado, o último fechamento vai para o dia dele, e não para hoje, então o gráfico e a Performance ficam alinhados com os índices de comparação. A maioria dos valores que versões anteriores guardaram com um dia de atraso não é corrigida.
 
 ## Performance da Carteira
 
