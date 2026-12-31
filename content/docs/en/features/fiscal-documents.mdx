@@ -28,7 +28,7 @@ It is off by default. Whoever runs the instance sets this in `.env` and recreate
 FISCAL_DOCUMENTS_ENABLED=true
 ```
 
-On Kubernetes the chart has no value of its own for it: pass the variable through `extraEnv`, to both the backend and the worker.
+On Kubernetes the chart has no value of its own for it: add the variable to `extraEnv` of `backend`, `celeryWorker` and `celeryBeat`.
 
 Then each workspace turns it on for itself. Open **Invoices → Invoice settings**, click **Configure** next to **Fiscal documents**, and turn on **Issue fiscal documents from your invoices**.
 
@@ -57,7 +57,7 @@ The government's test environment has accepted documents from a Simples Nacional
 
 Open an issued invoice and click **Issue fiscal document**. One screen shows the client, the service, the amount and the taxes, and asks for whatever is missing before anything is sent. What you correct about the client or the service is remembered for next time.
 
-- **Taxes the client withholds**: turn on **The client withholds the ISS** or **The client withholds federal taxes** only if the client told you they will. In production, each withheld amount becomes a [deduction](/docs/features/invoices#deductions) on the invoice, so receiving the rest settles it
+- **Taxes the client withholds**: turn on **The client withholds the ISS** or **The client withholds federal taxes** only if the client told you they will. In production, each withheld amount becomes a [deduction](/docs/features/invoices#deductions) on the invoice, so receiving the rest settles it. When the invoice is in [installments](/docs/features/invoices#installments), each one carries its share
 - **Clients abroad**: say whether the service is an export. For an invoice in another currency, you type the exchange rate to reais
 - **One service per document**: line items with the same service are added up. Put different services, or services and products, in separate invoices
 - **Tax on top of the price**: an NFS-e has the tax inside the price, so an invoice that adds it on top has to be edited first

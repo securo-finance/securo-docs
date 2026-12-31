@@ -28,7 +28,7 @@ O recurso vem desligado. Quem administra a instância define isto no `.env` e re
 FISCAL_DOCUMENTS_ENABLED=true
 ```
 
-No Kubernetes, o chart não tem um valor próprio para isso: passe a variável por `extraEnv`, tanto no backend quanto no worker.
+No Kubernetes, o chart não tem um valor próprio para isso: acrescente a variável ao `extraEnv` de `backend`, `celeryWorker` e `celeryBeat`.
 
 Depois, cada workspace liga para si. Abra **Cobranças → Configurações de cobrança**, clique em **Configurar** ao lado de **Notas fiscais** e ligue **Emitir nota fiscal das suas cobranças**.
 
@@ -57,7 +57,7 @@ O ambiente de testes do governo já aceitou notas de uma empresa do Simples Naci
 
 Abra uma cobrança emitida e clique em **Emitir nota fiscal**. Uma única tela mostra o cliente, o serviço, o valor e os impostos, e pede o que estiver faltando antes de enviar qualquer coisa. O que você corrige sobre o cliente ou o serviço fica salvo para a próxima vez.
 
-- **Impostos retidos pelo cliente**: ligue **O cliente retém o ISS** ou **O cliente retém impostos federais** só se o cliente avisou que vai reter. Em produção, cada valor retido vira um [desconto](/pt-BR/docs/features/invoices#descontos) na cobrança, então receber o restante a quita
+- **Impostos retidos pelo cliente**: ligue **O cliente retém o ISS** ou **O cliente retém impostos federais** só se o cliente avisou que vai reter. Em produção, cada valor retido vira um [desconto](/pt-BR/docs/features/invoices#descontos) na cobrança, então receber o restante a quita. Quando a cobrança é em [parcelas](/pt-BR/docs/features/invoices#parcelamento-para-o-cliente), cada uma leva a sua parte
 - **Clientes fora do Brasil**: diga se o serviço é uma exportação. Numa cobrança em outra moeda, você digita a cotação para o real
 - **Um serviço por nota**: itens com o mesmo serviço são somados. Coloque serviços diferentes, ou serviços e produtos, em cobranças separadas
 - **Imposto somado ao preço**: na NFS-e o imposto já está dentro do preço, então uma cobrança que o soma por fora precisa ser editada antes

@@ -419,6 +419,14 @@ A v0.22.0 reforça o `docker-compose.prod.yml`. Confira o seu `.env` **antes** d
 - **A situação de uma fatura de cartão pode mudar** na página da conta: um pagamento listado em duas faturas vizinhas conta uma vez só (veja [Contas](/pt-BR/docs/features/accounts#cartões-de-crédito))
 - **Se você vem de uma versão mais antiga,** leia antes as notas acima sobre `BACKEND_PORT=127.0.0.1:8000` e sobre definir a `POSTGRES_PASSWORD`
 
+### Atualizando para a v0.30.0
+
+- **A atualização roda as migrations 176 a 183.** Elas trazem tabelas e colunas para os desdobramentos sugeridos, as classes de ativos, as transações sincronizadas excluídas, as notificações de plugins, os dias dos preços e as notas fiscais. Faça um backup do banco antes (veja [Backups](#backups))
+- **Backups feitos no app depois da atualização não podem ser restaurados na v0.29.0 ou mais antiga,** porque o formato do backup mudou. Os que você já tem continuam podendo ser restaurados nesta versão. Um backup nunca leva o certificado usado nas [notas fiscais](/pt-BR/docs/features/fiscal-documents), então coloque-o de novo depois de restaurar
+- **O gráfico do portfólio e os retornos podem mudar um pouco.** Agora eles terminam hoje, com o câmbio de hoje, e cada preço de mercado fica no pregão a que pertence (veja [Ativos](/pt-BR/docs/features/assets#valor-da-carteira-de-investimentos))
+- **O login único agora aceita voltar para o app do Securo,** em `com.usesecuro.securoapp://oidc`. Para recusar, defina `OIDC_APP_REDIRECT_URIS` com um valor vazio (veja [Segurança](/pt-BR/docs/features/security#entrando-por-um-app-de-celular))
+- **A emissão de nota fiscal de serviço (NFS-e) vem desligada.** `FISCAL_DOCUMENTS_ENABLED=true` liga o recurso
+
 ## Monitoramento
 
 Verifique os logs em busca de problemas:
