@@ -26,7 +26,7 @@ No extra container starts. While plugins are off, Securo never contacts the cata
 Open the account menu and click **Plugins**. You can also get there from the **Plugins** section of **Workspace settings** (**Browse catalog**). The catalog lists every published plugin with its author, what it brings (for example "2 categories, 5 rules"), its languages and its GitHub stars.
 
 - **All**, **Trending** and **New** switch between the full list, the plugins gaining stars fastest relative to their size, and those added in the last 30 days
-- Search by name, author, description or topic, and filter by type, content, language, workspace type or status (installed, updates available)
+- Search by name, author, description or topic, and filter by type, content, language, workspace type or status (installed, updates available, local)
 - Sort by popularity, trend, last update, newest or name
 
 Click a plugin to open its page: the author's README, and under **What's inside** every category, group and rule it would add, with each rule's conditions and actions spelled out.
@@ -100,17 +100,18 @@ Only the workspace **owner** or a **manager** can install, update or remove a pl
 - A warning that the plugin runs code that isn't reviewed by the Securo team
 - **Reaches**: every internet host the code may contact, each with the author's reason. With none, nothing leaves your server
 - **Uses in this workspace**: what it may read or change in Securo (for example "Read and change transactions"), each with the author's reason
+- Whether it also runs code in your browser, to draw its own widgets. That code can't reach the page, your session or the internet
 
-An update marks the hosts and permissions the new version adds, so you see exactly what you're agreeing to. Securo installs the code only from the catalog's copy, after checking its checksum. Each workspace runs the version its owner approved.
+An update marks the hosts and permissions the new version adds, so you see exactly what you're agreeing to. Securo installs the code only from the catalog's copy, after checking its checksum, or from [a folder on your server](#plugins-from-a-folder-on-your-server). Each workspace runs the version its owner approved.
 
 ### Connections
 
 After installing, open the plugin's page and go to the **Connections** tab. Members who can edit the workspace can:
 
-- **Add a connection**: fill in what the service gave you (an API key, say). Some plugins also ask for a file, such as a certificate. Secret fields are stored encrypted and are never shown again. For services you sign in to, Securo shows the return address to register with the service, then sends you there to sign in
+- **Add a connection**: fill in what the service gave you (an API key, say). Some plugins also ask for a file, such as a certificate, or have you choose from a list. If an update removes the option you chose, the connection asks you to choose again and doesn't run until you do. Secret fields are stored encrypted and are never shown again. For services you sign in to, Securo shows the return address to register with the service, then sends you there to sign in
 - **Sync now**, or let Securo sync on the plugin's schedule. A failing connection is retried less often until it works again
 - **Run now** any of the plugin's **routines**: work it does on schedules of its own, listed under the connection with how often each runs, when it last ran and its last error
-- **Edit** a connection set up with keys to change its values, or **Update keys** when the service refused them. Leave a field blank to keep its value. The connection keeps its history, and runs again to check the new values
+- **Edit** a connection set up with keys to change its values (one you signed in to can change its name and its choices without signing in again), or **Update keys** when the service refused them. Leave a field blank to keep its value. The connection keeps its history, and runs again to check the new values
 - **Sign in again** when the service asks for it
 - **Remove** a connection: its saved keys and access are deleted, and what it already brought in stays
 
@@ -119,6 +120,10 @@ Viewers see the connections and their status, never their keys.
 ### Bank Provider Plugins
 
 A plugin with code can also bring a bank Securo doesn't ship. Its connections aren't added in the plugin's page: go to **Accounts → Connect Bank**, where it shows up next to the built-in providers. They are listed under Bank Connections with the plugin's badge and sync like any [bank connection](/docs/features/bank-sync); removing one keeps its accounts and transactions as manual accounts and archives its assets, and connecting again adds new accounts. They are deleted only if you check **Also delete accounts and transactions** when disconnecting on the Accounts page. Removing the plugin always keeps the accounts it brought in as manual accounts. A plugin that declares it returns the whole window on every sync has its cancelled pending transactions removed, as Enable Banking does; with any other plugin, a pending row that stops coming stays until you delete it. A plugin can also send **notes** (up to 1,000 characters) with a transaction and correct text it sent earlier: the row takes the correction unless you edited that text or a rule manages it. It can send the last four characters of the card a purchase was charged on, too: Securo shows them on the transaction and, on a credit card account, links that card to the account, as it does for a built-in bank. To write one, see the [bank provider plugin guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md) and the demo in `examples/plugins/demo-bank`.
+
+### Widgets You Can Interact With
+
+A plugin with code can bring a widget you type in or move a slider on, on the dashboard or as a report, with the answer worked out in your browser. **View as data** shows a plain version of it. The plain version also takes its place when values are hidden (**Show anyway** brings the widget back) and when the widget fails or stops responding. What you type isn't saved.
 
 ### What the Code Can and Can't Do
 
@@ -138,6 +143,33 @@ Removing the plugin deletes its connections and their keys, revokes their tokens
 - A plugin with code talks to the hosts it declared, which the preview lists before you install it; data plugins talk to nothing
 
 You can point Securo at a mirror or your own catalog with `PLUGINS_INDEX_URL` (default `https://plugins.usesecuro.com/v1/index.json`).
+
+## Plugins from a Folder on Your Server
+
+A private plugin, or one you are still writing, doesn't need a catalog. Put each plugin in a folder of its own, with its `securo-plugin.json`, inside one directory. With Docker Compose, mount that directory read-only into the backend and the worker, in `docker-compose.override.yml` or the file you use for overrides in production:
+
+```yaml
+services:
+  backend:
+    volumes: ["./my-plugins:/plugins:ro"]
+  celery-worker:
+    volumes: ["./my-plugins:/plugins:ro"]
+```
+
+Then set the path as the containers see it:
+
+```bash
+PLUGINS_ENABLED=true
+PLUGINS_LOCAL_DIR=/plugins
+```
+
+The plugins show on the **Plugins** page next to the catalog, marked **Local**, in every workspace of the server. They install with the same preview and permissions, and plugins with code still need the [runner](#enabling-the-runner).
+
+- **Any edit in the folder offers an update**, even at the same version. Nothing is applied until someone confirms it
+- **A local copy can stand in for the public plugin with the same id**: **Use local copy** switches to it and **Disable local copy** goes back to the public version. Connections are kept, and one that only the other copy supports waits as **Paused**. Data the local copy saved is not undone
+- **With no public version, disabling turns the plugin off** and keeps its connections and settings
+- Links and files whose name starts with a dot (`.env`, `.git`, `.venv`) are never read
+- A folder that can't be used is listed with the reason, to instance administrators only
 
 ## Writing a Plugin
 

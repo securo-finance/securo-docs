@@ -117,6 +117,17 @@ A holding valued from its trades whose first purchase is older than its first st
 
 Each missing day gets the symbol's closing price times the units held that day, and the values are marked **Market history**. Nothing is stored unless the symbol is quoted in the holding's currency and its prices agree with the holding's own (its first value and the prices of its trades), and a split the market reports must be recorded on the holding first. A value reported for a day always wins over a filled one. **Remove filled-in values** deletes them again and the chart goes back to the trade prices for those days. The fill reads the same Yahoo Finance quotes as the symbol search and only runs when you click it.
 
+#### Fixed income from its interest rate
+
+A bank often reports a deposit weeks after you bought it, and all the interest since then lands on the day of its first balance. For fixed income synced from a bank connection, the holding's page offers **Fill in from the interest rate** instead, and **Fill them in** on the Performance tab includes these holdings. The first supported are Brazil's bank deposits and notes (CDB, LC, LCI, LCA, LF and LIG).
+
+The dialog proposes the rate the bank states, and you can correct it: **Fixed rate**, or a percentage of the CDI, SELIC or IPCA plus a rate a year on top (100% of the IPCA plus 6%, for example). Securo works back from the bank's balance and fills in only the days where the result matches what you paid, so a rate that is well off fills in nothing and the dialog says from which day the trades disagree. These values show as **From its interest rate**, and **Remove filled-in values** deletes them.
+
+- The holding's trades have to be imported and add up to the units the bank reports, and a holding synced before you updated Securo is offered after its next sync
+- The bank has to report the balance before and after tax. The tax on a filled-in day is an estimate
+- Treasury bonds, debentures, CRI and CRA aren't covered, and neither are holdings from a plugin
+- The index rates come from the Central Bank of Brazil, only when you fill in at an indexed rate. With `PERFORMANCE_BENCHMARKS_ENABLED=false`, only a fixed rate can be used
+
 ## Synced Assets
 
 If you connect a brokerage or investment account through [Bank Sync](/docs/features/bank-sync), your holdings are imported automatically as assets. Synced assets:
@@ -168,7 +179,7 @@ Past values on this tab can differ from the dashboard. Synced holdings are measu
 
 For connected investments, the workspace owner can turn on **Import trades**. From the next sync on, Securo fetches the purchase and redemption history of the holdings whose stored trades don't add up to the units the provider reports, so returns follow each trade exactly. It adds requests to your bank connections. Holdings whose trades couldn't be imported are listed with the reason (**Incomplete history** or **No history from the bank**), their returns are estimated from the values the bank reports, and **Try again** asks for them once more. Trades a connection imported are read-only: its sync keeps them up to date.
 
-The benchmarks come from Yahoo Finance and, for the Índice DI, from the Central Bank of Brazil with Ipeadata as a fallback. Those services are contacted only when someone searches for or compares with an index. To keep Securo away from them, set `PERFORMANCE_BENCHMARKS_ENABLED=false` (see [Docker](/docs/deployment/docker)); portfolio returns keep working without them.
+The benchmarks come from Yahoo Finance and, for the Índice DI, from the Central Bank of Brazil with Ipeadata as a fallback. Those services are contacted only when someone searches for or compares with an index, or [fills in fixed income](#fixed-income-from-its-interest-rate) at an indexed rate. To keep Securo away from them, set `PERFORMANCE_BENCHMARKS_ENABLED=false` (see [Docker](/docs/deployment/docker)); portfolio returns keep working without them.
 
 ## Assets and Net Worth
 

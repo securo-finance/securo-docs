@@ -26,7 +26,7 @@ Nenhum container extra sobe. Com os plugins desligados, o Securo nunca contata o
 Abra o menu da conta e clique em **Plugins**. Também dá para chegar pela seção **Plugins** das **Configurações do workspace** (**Ver catálogo**). O catálogo lista cada plugin publicado com o autor, o que ele traz (por exemplo "2 categorias, 5 regras"), os idiomas e as estrelas no GitHub.
 
 - **Todos**, **Em alta** e **Novos** alternam entre a lista completa, os plugins que mais ganham estrelas em relação ao próprio tamanho e os adicionados nos últimos 30 dias
-- Busque por nome, autor, descrição ou tópico, e filtre por tipo, conteúdo, idioma, tipo de workspace ou status (instalados, com atualização)
+- Busque por nome, autor, descrição ou tópico, e filtre por tipo, conteúdo, idioma, tipo de workspace ou status (instalados, com atualização, local)
 - Ordene por popularidade, tendência, última atualização, mais novos ou nome
 
 Clique em um plugin para abrir a página dele: o README do autor e, em **O que vem nele**, cada categoria, grupo e regra que ele adicionaria, com as condições e ações de cada regra por extenso.
@@ -100,17 +100,18 @@ Só o **dono** do workspace ou um **gerente** pode instalar, atualizar ou remove
 - Um aviso de que o plugin roda código que não é revisado pela equipe do Securo
 - **Acessa**: cada host da internet que o código pode contatar, com o motivo dado pelo autor. Sem nenhum, nada sai do seu servidor
 - **Usa neste workspace**: o que ele pode ler ou alterar no Securo (por exemplo "Ler e alterar transações"), com o motivo dado pelo autor
+- Se ele também roda código no seu navegador, para desenhar os próprios widgets. Esse código não acessa a página, a sua sessão nem a internet
 
-Uma atualização marca os hosts e as permissões que a nova versão adiciona, então você vê exatamente com o que está concordando. O Securo só instala o código a partir da cópia do catálogo, depois de conferir o checksum. Cada workspace roda a versão que o dono aprovou.
+Uma atualização marca os hosts e as permissões que a nova versão adiciona, então você vê exatamente com o que está concordando. O Securo só instala o código a partir da cópia do catálogo, depois de conferir o checksum, ou de [uma pasta no seu servidor](#plugins-de-uma-pasta-no-seu-servidor). Cada workspace roda a versão que o dono aprovou.
 
 ### Conexões
 
 Depois de instalar, abra a página do plugin e vá para a aba **Conexões**. Quem pode editar o workspace consegue:
 
-- **Adicionar uma conexão**: preencha com o que o serviço te deu (uma chave de API, por exemplo). Alguns plugins também pedem um arquivo, como um certificado. Campos secretos ficam criptografados e nunca são mostrados de novo. Para serviços com login, o Securo mostra o endereço de retorno para cadastrar no serviço e depois te leva até lá para fazer login
+- **Adicionar uma conexão**: preencha com o que o serviço te deu (uma chave de API, por exemplo). Alguns plugins também pedem um arquivo, como um certificado, ou uma escolha numa lista. Se uma atualização remover a opção que você escolheu, a conexão pede que você escolha de novo e não roda até lá. Campos secretos ficam criptografados e nunca são mostrados de novo. Para serviços com login, o Securo mostra o endereço de retorno para cadastrar no serviço e depois te leva até lá para fazer login
 - **Sincronizar agora**, ou deixar o Securo sincronizar no agendamento do plugin. Uma conexão com falha é tentada com menos frequência até voltar a funcionar
 - **Rodar agora** qualquer uma das **rotinas** do plugin: trabalhos que ele faz em agendamentos próprios, listados embaixo da conexão com a frequência de cada um, quando rodou pela última vez e o último erro
-- **Editar** uma conexão configurada com chaves para mudar os valores dela, ou **Atualizar chaves** quando o serviço recusou as atuais. Deixe um campo em branco para manter o valor. A conexão mantém o histórico e roda de novo para conferir os valores novos
+- **Editar** uma conexão configurada com chaves para mudar os valores dela (uma com login pode mudar o nome e as escolhas sem entrar de novo), ou **Atualizar chaves** quando o serviço recusou as atuais. Deixe um campo em branco para manter o valor. A conexão mantém o histórico e roda de novo para conferir os valores novos
 - **Fazer login de novo** quando o serviço pedir
 - **Remover** uma conexão: as chaves salvas e o acesso dela são apagados, e o que ela já trouxe continua
 
@@ -119,6 +120,10 @@ Quem só visualiza vê as conexões e o estado delas, nunca as chaves.
 ### Plugins de Provedor Bancário
 
 Um plugin com código também pode trazer um banco que o Securo não tem de fábrica. As conexões dele não são adicionadas na página do plugin: vá em **Contas → Conectar Banco**, onde ele aparece ao lado dos provedores nativos. Elas ficam listadas em Conexões Bancárias com o selo do plugin e sincronizam como qualquer [conexão bancária](/pt-BR/docs/features/bank-sync); remover uma delas mantém as contas e transações como contas manuais e arquiva os ativos, e conectar de novo cria contas novas. Elas só são apagadas se você marcar **Também apagar contas e transações** ao desconectar na página Contas. Remover o plugin sempre mantém as contas que ele trouxe como contas manuais. Um plugin que declara devolver a janela inteira a cada sincronização tem as transações pendentes canceladas removidas, como no Enable Banking; com qualquer outro plugin, uma pendente que deixa de vir fica até você excluí-la. Um plugin também pode enviar **notas** (até 1.000 caracteres) com uma transação e corrigir um texto que enviou antes: a linha recebe a correção, a não ser que você tenha editado aquele texto ou uma regra cuide dele. Ele também pode enviar os quatro últimos caracteres do cartão em que a compra foi feita: o Securo mostra esse final na transação e, numa conta de cartão de crédito, vincula o cartão à conta, como faz com um banco nativo. Para escrever um, veja o [guia de plugins de provedor bancário](https://github.com/securo-finance/securo/blob/main/docs/plugins/bank-provider-plugins.md) e o exemplo em `examples/plugins/demo-bank`.
+
+### Widgets Interativos
+
+Um plugin com código pode trazer um widget em que você digita ou move um controle, no dashboard ou como relatório, com a resposta calculada no seu navegador. **Ver como dados** mostra uma versão simples dele. Essa versão também entra no lugar quando os valores estão ocultos (**Mostrar mesmo assim** traz o widget de volta) e quando o widget falha ou para de responder. O que você digita não fica salvo.
 
 ### O que o Código Pode e Não Pode Fazer
 
@@ -138,6 +143,33 @@ Remover o plugin apaga as conexões e as chaves delas, revoga os tokens e tira o
 - Um plugin com código conversa com os hosts que declarou, que a prévia lista antes de instalar; plugins de dados não conversam com nada
 
 Você pode apontar o Securo para um espelho ou para o seu próprio catálogo com `PLUGINS_INDEX_URL` (padrão `https://plugins.usesecuro.com/v1/index.json`).
+
+## Plugins de uma Pasta no Seu Servidor
+
+Um plugin privado, ou um que você ainda está escrevendo, não precisa de catálogo. Coloque cada plugin numa pasta própria, com o `securo-plugin.json` dele, dentro de um mesmo diretório. Com Docker Compose, monte esse diretório como somente leitura no backend e no worker, no `docker-compose.override.yml` ou no arquivo que você usa para ajustes em produção:
+
+```yaml
+services:
+  backend:
+    volumes: ["./my-plugins:/plugins:ro"]
+  celery-worker:
+    volumes: ["./my-plugins:/plugins:ro"]
+```
+
+Depois defina o caminho como os containers o veem:
+
+```bash
+PLUGINS_ENABLED=true
+PLUGINS_LOCAL_DIR=/plugins
+```
+
+Os plugins aparecem na página **Plugins** ao lado do catálogo, marcados como **Local**, em todos os workspaces do servidor. A instalação tem a mesma prévia e as mesmas permissões, e plugins com código continuam precisando do [runner](#ativando-o-runner).
+
+- **Qualquer edição na pasta oferece uma atualização**, mesmo sem mudar a versão. Nada é aplicado até alguém confirmar
+- **Uma cópia local pode ficar no lugar do plugin público com o mesmo id**: **Usar cópia local** troca para ela, e **Desativar cópia local** volta à versão pública. As conexões são mantidas, e uma que só a outra cópia aceita espera como **Pausada**. Os dados que a cópia local salvou não são desfeitos
+- **Sem versão pública, desativar desliga o plugin** e mantém as conexões e configurações
+- Links e arquivos com nome começado por ponto (`.env`, `.git`, `.venv`) nunca são lidos
+- Uma pasta que não pode ser usada aparece com o motivo, só para administradores da instância
 
 ## Criando um Plugin
 

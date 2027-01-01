@@ -74,7 +74,7 @@ The catalog is rebuilt every 6 hours. Your plugin shows up after the next run.
 | `id` | `owner/repository`, in lowercase. Must match the repository the plugin lives in |
 | `name`, `description` | Text shown in the catalog |
 | `version` | `MAJOR.MINOR.PATCH`. Bump it with every release |
-| `repository` | `https://github.com/owner/repository` |
+| `repository` | `https://github.com/owner/repository`. Optional in a plugin installed from a [folder on your server](/docs/features/plugins#plugins-from-a-folder-on-your-server) |
 | `license` | The plugin's license, for example `MIT` |
 | `min_securo_version` | The oldest Securo that can install it. Plugins exist from `0.19.0` |
 | `workspaces` | Optional. The workspace types it's for: `["personal"]`, `["business"]` or both. Left out, it fits both. A plugin can't be installed in a type it doesn't list |
@@ -300,11 +300,13 @@ A plugin can give the [agents](/docs/features/agents#mcp-servers) tools from an 
 | `name`, `description` | Shown in the list of MCP servers |
 | `url` | Over `https`, on a host declared in `network`. A field can fill the path or the query, never the host |
 | `headers` | Up to 10. Securo sets the protocol headers itself (`Host`, `Content-Type`, `Accept`, `Mcp-Session-Id`, `Cookie` and the like), so those are refused |
-| `fields` | Up to 10 text fields (no files), with `key`, `label`, `secret` and `required` as in a [connection form](/docs/features/plugins/code). `{{field}}` in `url` or `headers` is replaced by what the person filled in, kept encrypted |
+| `fields` | Up to 10 text fields (no files or choices), with `key`, `label`, `secret` and `required` as in a [connection form](/docs/features/plugins/code). `{{field}}` in `url` or `headers` is replaced by what the person filled in, kept encrypted |
 
 An MCP server plugin needs `network` even without code. The server is reached only when every address its host resolves to is public, and it never gets a Securo token. The catalog offers these plugins only on instances with agents enabled, and an update keeps the values already filled in.
 
 ## Testing Locally
+
+If you run your own Securo, put the plugin in a [folder on your server](/docs/features/plugins#plugins-from-a-folder-on-your-server): each edit is offered as an update, and `repository` can be left out of the manifest until you publish.
 
 You don't need to publish anything to try your plugin. The [`securo-finance/plugins`](https://github.com/securo-finance/plugins) repository has `build_index.py`, which builds a catalog from plugin folders on your disk (Python 3.11+, no dependencies):
 
