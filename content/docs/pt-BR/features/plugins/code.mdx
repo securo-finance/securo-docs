@@ -251,9 +251,27 @@ Depois devolva um bloco `custom` em `widget` ou `report`, no máximo 4 por view:
 | `data` | O ponto de partida do script: qualquer JSON, até 256 KB |
 | `height` | De 40 a 800 pixels, 240 por padrão: o espaço reservado até o script desenhar |
 
-O script é JavaScript puro, até 256 KB, escrito com React e com os componentes do próprio Securo (botão, rótulo, campo de texto, campo de valor, lista e controle deslizante). Ele roda no navegador de quem vê, sem acesso à página, à sessão nem à rede, e a prévia da instalação avisa disso. Um Securo mais antigo não consegue ler um manifesto com `view_scripts`, então `min_securo_version` precisa ser pelo menos `0.31.0`.
+O script é JavaScript puro, até 256 KB, escrito com React e com os componentes do próprio Securo (botão, rótulo, campo de texto, campo de valor, lista e controle deslizante). Ele roda no navegador de quem vê, sem acesso à página, à sessão nem à rede, e a prévia da instalação avisa disso. O que ele não consegue calcular ali, pede ao seu código Python com uma [ação](#ações). Um Securo mais antigo não consegue ler um manifesto com `view_scripts` ou `actions`, então `min_securo_version` precisa ser pelo menos `0.31.0`.
 
-O [guia de widgets próprios](https://github.com/securo-finance/securo/blob/main/docs/plugins/custom-widgets.md) (em inglês) traz os componentes, os limites e um build para JSX. [`examples/plugins/savings-time`](https://github.com/securo-finance/securo/tree/main/examples/plugins/savings-time) é um plugin pequeno para copiar.
+O [guia de widgets próprios](https://github.com/securo-finance/securo/blob/main/docs/plugins/custom-widgets.md) (em inglês) traz os componentes, os limites e um build para JSX. [`examples/plugins/savings-time`](https://github.com/securo-finance/securo/tree/main/examples/plugins/savings-time) é um plugin pequeno para copiar, e [`examples/plugins/price-check`](https://github.com/securo-finance/securo/tree/main/examples/plugins/price-check) é um com uma ação.
+
+### Ações
+
+Com uma ação, um widget próprio pede ao seu código no servidor o que o navegador não tem, como o saldo neste momento ou a resposta de um host que você declarou. Liste no manifesto o que pode ser pedido:
+
+```json
+"api_scopes": [{ "scope": "accounts:read", "purpose": "The balance of the account you pick." }],
+"actions": [
+  { "key": "check", "name": "Work out what a price leaves in an account", "inputs": ["accounts"] }
+]
+```
+
+O dono vê cada `name` antes de instalar. Os `inputs` são os mesmos de um relatório com código, cada um coberto por `api_scopes`, menos `transactions`, porque uma ação não tem período. No script, `run('check', { account, price })` devolve uma promise. No servidor, o método `action(params, context)` recebe a chave em `params["action"]`, o que o script enviou em `params["args"]` e as entradas em `params["data"]`, e devolve qualquer JSON. Confira o `args`, porque ele vem de um navegador.
+
+- Uma ação só roda depois de algo que a pessoa fez no widget (um clique, Enter, um campo alterado), uma vez para cada gesto, em até cinco segundos. Ela não roda quando o widget abre nem por um timer
+- Ela só responde: não recebe token de acesso e não muda nada no Securo. Quem só visualiza também pode usá-la, então não mude nada num serviço externo
+- Para avisar de algo que a pessoa pode corrigir, lance uma exceção de uma classe chamada `Refused`: o texto aparece como você escreveu, até 500 caracteres. Qualquer outro erro mostra uma frase do próprio Securo
+- Ela aceita 64 KB de entrada, 256 KB de resposta e 15 segundos, contando a espera. Cada pessoa pode ter três ações de um plugin em andamento
 
 ## Testando Localmente
 

@@ -93,6 +93,18 @@ PLUGINS_EGRESS_SECRET=...
 
 O `plugins-runner` roda os plugins e o `plugins-egress` é a única saída deles para a internet. Sem eles, plugins com código aparecem como indisponíveis no catálogo e todo o resto continua funcionando.
 
+Os limites padrão de uso dos plugins atendem bem uma casa. Para mudá-los, defina no `.env`:
+
+| Variável | Padrão | Descrição |
+|----------|--------|-----------|
+| `PLUGINS_MAX_CALLS` | `4` | Chamadas de todos os plugins ao mesmo tempo. A partir de 2, uma fica livre para as ações dos widgets. Acima de 30, aumente também o `pids_limit` do container do runner |
+| `PLUGINS_CALLS_PER_PLUGIN` | `1` | Quantas views de um mesmo plugin abrem ao mesmo tempo, e outras tantas ações de widgets. Aumente quando muita gente usa o mesmo plugin, junto com `PLUGINS_MAX_CALLS` e `PLUGINS_RUNNER_MEMORY`. As sincronizações sempre rodam uma por vez |
+| `PLUGINS_MEMORY_MB` | `512` | Memória que uma chamada pode usar, em MB |
+| `PLUGINS_RUNNER_MEMORY` | `2g` | Memória do container inteiro do runner |
+| `PLUGINS_CALL_TIMEOUT` | `60` | O tempo máximo de uma chamada, em segundos. Acima de 60, só dá mais tempo às rotinas agendadas que pedem por isso |
+
+No Kubernetes, esses limites são [valores do chart](/pt-BR/docs/deployment/kubernetes-prod#plugins-com-código).
+
 ### Instalando
 
 Só o **dono** do workspace ou um **gerente** pode instalar, atualizar ou remover um plugin com código. Antes de você confirmar, a prévia mostra:
@@ -101,6 +113,7 @@ Só o **dono** do workspace ou um **gerente** pode instalar, atualizar ou remove
 - **Acessa**: cada host da internet que o código pode contatar, com o motivo dado pelo autor. Sem nenhum, nada sai do seu servidor
 - **Usa neste workspace**: o que ele pode ler ou alterar no Securo (por exemplo "Ler e alterar transações"), com o motivo dado pelo autor
 - Se ele também roda código no seu navegador, para desenhar os próprios widgets. Esse código não acessa a página, a sua sessão nem a internet
+- **Ações nos widgets dele**: o que os widgets podem pedir ao código do plugin no seu servidor. O que as pessoas digitam ali vai para esse código, que pode enviá-lo aos hosts que acessa, e quem só visualiza também pode usar essas ações
 
 Uma atualização marca os hosts e as permissões que a nova versão adiciona, então você vê exatamente com o que está concordando. O Securo só instala o código a partir da cópia do catálogo, depois de conferir o checksum, ou de [uma pasta no seu servidor](#plugins-de-uma-pasta-no-seu-servidor). Cada workspace roda a versão que o dono aprovou.
 
@@ -123,7 +136,7 @@ Um plugin com código também pode trazer um banco que o Securo não tem de fáb
 
 ### Widgets Interativos
 
-Um plugin com código pode trazer um widget em que você digita ou move um controle, no dashboard ou como relatório, com a resposta calculada no seu navegador. **Ver como dados** mostra uma versão simples dele. Essa versão também entra no lugar quando os valores estão ocultos (**Mostrar mesmo assim** traz o widget de volta) e quando o widget falha ou para de responder. O que você digita não fica salvo.
+Um plugin com código pode trazer um widget em que você digita ou move um controle, no dashboard ou como relatório, com a resposta calculada no seu navegador ou, depois que você clica ou muda algo, pelo código do plugin no seu servidor. Esse código só responde: não muda nada no Securo. **Ver como dados** mostra uma versão simples dele. Essa versão também entra no lugar quando os valores estão ocultos (**Mostrar mesmo assim** traz o widget de volta) e quando o widget falha ou para de responder. O que você digita não fica salvo.
 
 ### O que o Código Pode e Não Pode Fazer
 

@@ -183,9 +183,9 @@ EMAIL_FROM="Securo <no-reply@example.com>"
 | `RESEND_API_URL` | `https://api.resend.com` | Must start with `https://` |
 | `PASSWORD_RESET_TOKEN_MINUTES` | `60` | How long a recovery link stays valid |
 
-The link in the message opens `FRONTEND_URL`, so set it to the address people reach the app on. A half-configured provider (no host, no sender, no key) stops the backend at startup with the name of what's missing, so it can't fail later at someone's first forgotten password. Both Compose files pass these variables to the backend; the Helm chart doesn't have values for them yet.
+The link in the message opens `FRONTEND_URL`, so set it to the address people reach the app on, with `http://` or `https://` in front: without it, the links in emails don't work. With Resend, leave click tracking off for your domain (the default), or those links go through its tracking address first. A half-configured provider (no host, no sender, no key) stops the backend at startup with the name of what's missing, so it can't fail later at someone's first forgotten password. Both Compose files pass these variables to the backend; the Helm chart doesn't have values for them yet.
 
-Administrators see the current state and can rewrite the subject and body in English and Portuguese under **Admin Settings → Email**; see [Forgotten passwords](/docs/features/security#forgotten-passwords).
+Administrators see the current state and can rewrite the subject and body in English and Portuguese under **Admin Settings → Email**. Every email goes out as plain text together with a formatted version, with the Securo logo and a button for the link; what you write is always shown as text, so HTML in it has no effect. See [Forgotten passwords](/docs/features/security#forgotten-passwords).
 
 ## Accepted Attachment Types
 

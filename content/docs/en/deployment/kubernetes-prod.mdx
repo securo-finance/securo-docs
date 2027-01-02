@@ -203,6 +203,7 @@ plugins:
 - **Pod Security**: the runner runs as root so it can give each plugin its own user, so its namespace needs the `baseline` Pod Security Standard or looser
 - **One replica**: the runner is a one-replica StatefulSet, and the chart refuses more. Its volume keeps the installed plugin code and survives turning the runner off
 - **Network**: a NetworkPolicy, on by default, lets the runner reach only the backend, the worker, beat, DNS and the egress proxy. Keep it on unless your CNI doesn't enforce `NetworkPolicy`. If your cluster resolves through an address the policy can't match (a NodeLocal DNSCache at `169.254.20.10`, say), list it in `plugins.networkPolicy.dnsCIDRs`
+- **Limits**: `plugins.runner.maxConcurrentCalls` (4) is how many calls of all plugins run at once, and `plugins.runner.callsPerPlugin` (1) how many views, and as many widget actions, of one plugin. When many people use the same plugin, raise both, and the runner's memory limit with them. `memoryMbPerCall` (512) and `callTimeoutSeconds` (60) limit each call
 
 Plugin code reaches the internet only through the egress proxy, which allows the hosts each plugin declared and refuses private addresses. DNS is the exception: plugin code can send queries to the cluster resolver.
 

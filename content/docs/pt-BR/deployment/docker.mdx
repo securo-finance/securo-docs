@@ -183,9 +183,9 @@ EMAIL_FROM="Securo <no-reply@example.com>"
 | `RESEND_API_URL` | `https://api.resend.com` | Precisa começar com `https://` |
 | `PASSWORD_RESET_TOKEN_MINUTES` | `60` | Por quanto tempo um link de recuperação vale |
 
-O link da mensagem abre o `FRONTEND_URL`, então defina ali o endereço pelo qual as pessoas acessam o app. Um provedor configurado pela metade (sem host, sem remetente, sem chave) para o backend na inicialização com o nome do que falta, para não falhar depois, na primeira senha esquecida de alguém. Os dois arquivos do Compose repassam essas variáveis ao backend; o chart Helm ainda não tem valores para elas.
+O link da mensagem abre o `FRONTEND_URL`, então defina ali o endereço pelo qual as pessoas acessam o app, com `http://` ou `https://` na frente: sem isso, os links dos e-mails não funcionam. No Resend, deixe o rastreamento de cliques desligado para o seu domínio (é o padrão), senão esses links passam antes pelo endereço de rastreamento. Um provedor configurado pela metade (sem host, sem remetente, sem chave) para o backend na inicialização com o nome do que falta, para não falhar depois, na primeira senha esquecida de alguém. Os dois arquivos do Compose repassam essas variáveis ao backend; o chart Helm ainda não tem valores para elas.
 
-Administradores veem o estado atual e podem reescrever o assunto e o corpo, em inglês e português, em **Configurações Admin → E-mail**; veja [Senha esquecida](/pt-BR/docs/features/security#senha-esquecida).
+Administradores veem o estado atual e podem reescrever o assunto e o corpo, em inglês e português, em **Configurações Admin → E-mail**. Todo e-mail sai em texto puro junto com uma versão formatada, com o logo do Securo e um botão para o link; o que você escreve sempre aparece como texto, então HTML ali não tem efeito. Veja [Senha esquecida](/pt-BR/docs/features/security#senha-esquecida).
 
 ## Tipos de Anexo Aceitos
 

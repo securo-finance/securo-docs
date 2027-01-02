@@ -78,6 +78,8 @@ Abaixo da área de upload, a seção **Histórico de Importação** mostra todas
 
 O Securo verifica duplicatas durante a importação, comparando pelo ID da transação quando o arquivo tem um, e por data, valor e descrição quando não tem. Duplicatas são puladas automaticamente e o resumo da importação informa quantas ficaram de fora. Um arquivo OFX cujo banco reusa o mesmo FITID para várias entradas num dia mantém todas as linhas: a comparação inclui valor e tipo, e reimportar o mesmo arquivo continua pulando tudo.
 
+Uma entrada CAMT é descrita pelo texto do pagamento ou, sem ele, pela outra parte: quem pagou você, ou quem você pagou. Versões anteriores podiam mostrar o nome do titular da conta. As entradas que você já importou mantêm a descrição antiga, e importar o mesmo extrato de novo continua reconhecendo todas como duplicatas.
+
 Linhas cuja data ou valor não podem ser lidos também são puladas, e arquivos CSV, QIF e CAMT agora **listam cada registro pulado** com sua linha, seu valor bruto e o motivo, em vez de adivinhar ou descartar em silêncio. Uma linha com uma célula faltando ainda é importada.
 
 ## Dicas para Importar

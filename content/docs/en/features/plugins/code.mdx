@@ -251,9 +251,27 @@ Then return a `custom` block from `widget` or `report`, at most 4 in a view:
 | `data` | What the script starts from: any JSON, up to 256 KB |
 | `height` | 40 to 800 pixels, 240 by default: the room kept until the script has drawn |
 
-The script is plain JavaScript, up to 256 KB, written with React and Securo's own components (button, label, text field, amount field, list and slider). It runs in the reader's browser with no access to the page, the session or the network, and the install preview says so. An older Securo can't read a manifest with `view_scripts`, so `min_securo_version` must be at least `0.31.0`.
+The script is plain JavaScript, up to 256 KB, written with React and Securo's own components (button, label, text field, amount field, list and slider). It runs in the reader's browser with no access to the page, the session or the network, and the install preview says so. What it can't work out there it asks your Python code, with an [action](#actions). An older Securo can't read a manifest with `view_scripts` or `actions`, so `min_securo_version` must be at least `0.31.0`.
 
-The [custom widgets guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/custom-widgets.md) has the components, the limits and a build for JSX. [`examples/plugins/savings-time`](https://github.com/securo-finance/securo/tree/main/examples/plugins/savings-time) is a small plugin to copy.
+The [custom widgets guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/custom-widgets.md) has the components, the limits and a build for JSX. [`examples/plugins/savings-time`](https://github.com/securo-finance/securo/tree/main/examples/plugins/savings-time) is a small plugin to copy, and [`examples/plugins/price-check`](https://github.com/securo-finance/securo/tree/main/examples/plugins/price-check) is one with an action.
+
+### Actions
+
+An action lets a custom widget ask your code on the server for what the browser doesn't have, such as a balance as it is right now or an answer from a host you declared. List what can be asked in the manifest:
+
+```json
+"api_scopes": [{ "scope": "accounts:read", "purpose": "The balance of the account you pick." }],
+"actions": [
+  { "key": "check", "name": "Work out what a price leaves in an account", "inputs": ["accounts"] }
+]
+```
+
+The owner sees each `name` before installing. `inputs` are those of a code report, each covered by `api_scopes`, except `transactions`, because an action has no period. In the script, `run('check', { account, price })` gives a promise. On the server, the `action(params, context)` method gets the key in `params["action"]`, what the script sent in `params["args"]` and the inputs in `params["data"]`, and returns any JSON. Check `args`, since it comes from a browser.
+
+- An action runs only after something the person did in the widget (a click, Enter, a changed field), once for each, within five seconds. It can't run when the widget opens or from a timer
+- It only answers: it gets no access token and changes nothing in Securo. Viewers can run it too, so don't change anything at an outside service either
+- To tell the reader about something they can put right, raise an exception of a class named `Refused`: its text shows as you wrote it, up to 500 characters. Any other error shows a sentence of Securo's own
+- It can take 64 KB in, 256 KB back and 15 seconds, waiting included. One person can have three actions of a plugin under way
 
 ## Testing Locally
 

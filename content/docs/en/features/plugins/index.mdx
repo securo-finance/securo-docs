@@ -93,6 +93,18 @@ PLUGINS_EGRESS_SECRET=...
 
 `plugins-runner` runs the plugins and `plugins-egress` is their only way out to the internet. Without them, plugins with code show as unavailable in the catalog and everything else keeps working.
 
+The defaults for how much plugins may use suit a household. To change them, set these in `.env`:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PLUGINS_MAX_CALLS` | `4` | Calls of all plugins at once. From 2 up, one is kept free for the actions in widgets. Above 30, raise the runner container's `pids_limit` too |
+| `PLUGINS_CALLS_PER_PLUGIN` | `1` | How many views of one plugin open at once, and as many widget actions. Raise it when many people use the same plugin, along with `PLUGINS_MAX_CALLS` and `PLUGINS_RUNNER_MEMORY`. Syncs always run one by one |
+| `PLUGINS_MEMORY_MB` | `512` | Memory one call may use, in MB |
+| `PLUGINS_RUNNER_MEMORY` | `2g` | Memory of the whole runner container |
+| `PLUGINS_CALL_TIMEOUT` | `60` | The longest a call may take, in seconds. Above 60 it only gives more time to the scheduled routines that ask for it |
+
+On Kubernetes, these are [chart values](/docs/deployment/kubernetes-prod#plugins-with-code).
+
 ### Installing
 
 Only the workspace **owner** or a **manager** can install, update or remove a plugin with code. Before you confirm, the preview shows:
@@ -101,6 +113,7 @@ Only the workspace **owner** or a **manager** can install, update or remove a pl
 - **Reaches**: every internet host the code may contact, each with the author's reason. With none, nothing leaves your server
 - **Uses in this workspace**: what it may read or change in Securo (for example "Read and change transactions"), each with the author's reason
 - Whether it also runs code in your browser, to draw its own widgets. That code can't reach the page, your session or the internet
+- **Actions in its widgets**: what its widgets can ask the plugin's code on your server. What people type there goes to that code, which can send it to the hosts it reaches, and viewers can use these actions too
 
 An update marks the hosts and permissions the new version adds, so you see exactly what you're agreeing to. Securo installs the code only from the catalog's copy, after checking its checksum, or from [a folder on your server](#plugins-from-a-folder-on-your-server). Each workspace runs the version its owner approved.
 
@@ -123,7 +136,7 @@ A plugin with code can also bring a bank Securo doesn't ship. Its connections ar
 
 ### Widgets You Can Interact With
 
-A plugin with code can bring a widget you type in or move a slider on, on the dashboard or as a report, with the answer worked out in your browser. **View as data** shows a plain version of it. The plain version also takes its place when values are hidden (**Show anyway** brings the widget back) and when the widget fails or stops responding. What you type isn't saved.
+A plugin with code can bring a widget you type in or move a slider on, on the dashboard or as a report, with the answer worked out in your browser or, after you click or change something, by the plugin's code on your server. That code only answers: it changes nothing in Securo. **View as data** shows a plain version of it. The plain version also takes its place when values are hidden (**Show anyway** brings the widget back) and when the widget fails or stops responding. What you type isn't saved.
 
 ### What the Code Can and Can't Do
 
