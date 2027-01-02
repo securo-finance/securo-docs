@@ -117,6 +117,17 @@ Uma posição avaliada pelas próprias negociações cuja primeira compra é ant
 
 Cada dia que falta recebe o preço de fechamento do símbolo vezes as unidades daquele dia, e esses valores aparecem como **Histórico de mercado**. Nada é salvo se o símbolo não for cotado na moeda da posição ou se os preços dele não baterem com os da própria posição (o primeiro valor e os preços das negociações), e um desdobramento que o mercado registra precisa estar lançado na posição antes. Um valor informado para um dia sempre vale mais que um preenchido. **Remover valores preenchidos** apaga esses valores e o gráfico volta aos preços das negociações nesses dias. O preenchimento usa as mesmas cotações do Yahoo Finance da busca de símbolos e só roda quando você clica.
 
+#### Renda fixa pela taxa de juros
+
+É comum o banco informar um título semanas depois da compra, e todo o rendimento até ali cai no dia do primeiro saldo. Para renda fixa sincronizada de uma conexão bancária, a página do ativo oferece **Preencher pela taxa de juros**, e o **Preencher** da aba Performance inclui esses ativos. Os primeiros com suporte são os títulos emitidos por bancos brasileiros (CDB, LC, LCI, LCA, LF e LIG).
+
+O diálogo propõe a taxa que o banco informa, e você pode corrigir: **Prefixado**, ou uma porcentagem do CDI, da SELIC ou do IPCA mais uma taxa ao ano (100% do IPCA mais 6%, por exemplo). O Securo calcula de trás para frente a partir do saldo do banco e só preenche os dias em que o resultado bate com o que você pagou. Uma taxa muito errada não preenche nada, e o diálogo diz a partir de que dia as operações não batem. Esses valores aparecem como **Pela taxa de juros**, e **Remover valores preenchidos** os apaga.
+
+- As operações do ativo precisam estar importadas e somar as unidades que o banco informa, e um ativo sincronizado antes de você atualizar o Securo ganha a opção depois da próxima sincronização
+- O banco precisa informar o saldo antes e depois do imposto. O imposto de um dia preenchido é uma estimativa
+- Títulos do Tesouro, debêntures, CRI e CRA ficam de fora, assim como ativos vindos de um plugin
+- As taxas dos índices vêm do Banco Central do Brasil, só quando você preenche por um índice. Com `PERFORMANCE_BENCHMARKS_ENABLED=false`, só dá para usar uma taxa prefixada
+
 ## Ativos Sincronizados
 
 Se você conectar uma corretora ou conta de investimentos por meio da [Sincronização Bancária](/pt-BR/docs/features/bank-sync), suas posições são importadas automaticamente como ativos. Ativos sincronizados:
@@ -168,7 +179,7 @@ Os valores passados nessa aba podem ser diferentes dos do painel. Os ativos sinc
 
 Nos investimentos conectados, o dono do workspace pode ligar **Importar operações**. A partir da próxima sincronização, o Securo busca o histórico de compras e resgates dos ativos cujas operações guardadas não somam as cotas que o provedor informa, para o retorno acompanhar cada operação com exatidão. Isso acrescenta requisições às suas conexões bancárias. Os ativos cujas operações não puderam ser importadas aparecem listados com o motivo (**Histórico incompleto** ou **Sem histórico do banco**), o retorno deles é estimado pelos valores que o banco informa, e **Tentar novamente** pede essas operações outra vez. As operações que uma conexão importou são só leitura: a sincronização dela as mantém em dia.
 
-Os índices vêm do Yahoo Finance e, no caso do Índice DI, do Banco Central do Brasil, com o Ipeadata como alternativa. Esses serviços só são consultados quando alguém busca ou compara com um índice. Para manter o Securo longe deles, defina `PERFORMANCE_BENCHMARKS_ENABLED=false` (veja [Docker](/pt-BR/docs/deployment/docker)); o retorno da carteira continua funcionando sem eles.
+Os índices vêm do Yahoo Finance e, no caso do Índice DI, do Banco Central do Brasil, com o Ipeadata como alternativa. Esses serviços só são consultados quando alguém busca ou compara com um índice, ou [preenche renda fixa](#renda-fixa-pela-taxa-de-juros) por um índice. Para manter o Securo longe deles, defina `PERFORMANCE_BENCHMARKS_ENABLED=false` (veja [Docker](/pt-BR/docs/deployment/docker)); o retorno da carteira continua funcionando sem eles.
 
 ## Patrimônio e Patrimônio Líquido
 

@@ -78,6 +78,8 @@ Below the upload area, the **Import History** section shows all previous imports
 
 Securo checks for duplicates during import, matching on transaction ID when your file has one and on date, amount, and description otherwise. Duplicates are skipped automatically and the import summary reports how many were left out. An OFX file whose bank reuses the same FITID for several entries on one day keeps every row: the match includes the amount and the type, and re-importing the same file still skips them all.
 
+A CAMT entry is described by its payment text or, without one, by the other party: who paid you, or who you paid. Earlier versions could show the account holder's name instead. Entries you already imported keep their old description, and importing the same statement again still recognizes them as duplicates.
+
 Rows whose date or amount cannot be read are skipped too, and CSV, QIF and CAMT files now **list every skipped record** with its line, its raw value and the reason, instead of guessing at it or dropping it in silence. A row with a missing cell still imports.
 
 ## Tips for Importing

@@ -74,7 +74,7 @@ O catálogo é reconstruído a cada 6 horas. Seu plugin aparece depois da próxi
 | `id` | `dono/repositório`, em minúsculas. Precisa ser o repositório onde o plugin está |
 | `name`, `description` | Texto mostrado no catálogo |
 | `version` | `MAJOR.MINOR.PATCH`. Suba a cada release |
-| `repository` | `https://github.com/dono/repositório` |
+| `repository` | `https://github.com/dono/repositório`. Opcional num plugin instalado de uma [pasta no seu servidor](/pt-BR/docs/features/plugins#plugins-de-uma-pasta-no-seu-servidor) |
 | `license` | A licença do plugin, por exemplo `MIT` |
 | `min_securo_version` | O Securo mais antigo que consegue instalá-lo. Plugins existem a partir da `0.19.0` |
 | `workspaces` | Opcional. Os tipos de workspace a que ele se destina: `["personal"]`, `["business"]` ou os dois. Se ficar de fora, serve para os dois. O plugin não pode ser instalado num tipo que não está na lista |
@@ -300,11 +300,13 @@ Um plugin pode dar aos [agentes](/pt-BR/docs/features/agents#servidores-mcp) fer
 | `name`, `description` | Mostrados na lista de servidores MCP |
 | `url` | Em `https`, num host declarado em `network`. Um campo pode preencher o caminho ou a query, nunca o host |
 | `headers` | Até 10. O Securo define sozinho os cabeçalhos do protocolo (`Host`, `Content-Type`, `Accept`, `Mcp-Session-Id`, `Cookie` e afins), então esses são recusados |
-| `fields` | Até 10 campos de texto (sem arquivos), com `key`, `label`, `secret` e `required` como num [formulário de conexão](/pt-BR/docs/features/plugins/code). `{{campo}}` em `url` ou `headers` é trocado pelo que a pessoa preencheu, guardado criptografado |
+| `fields` | Até 10 campos de texto (sem arquivos nem escolhas), com `key`, `label`, `secret` e `required` como num [formulário de conexão](/pt-BR/docs/features/plugins/code). `{{campo}}` em `url` ou `headers` é trocado pelo que a pessoa preencheu, guardado criptografado |
 
 Um plugin de servidor MCP precisa de `network` mesmo sem código. O servidor só é acessado quando todos os endereços para os quais o host resolve são públicos, e ele nunca recebe um token do Securo. O catálogo só oferece esses plugins em instâncias com os agentes habilitados, e uma atualização mantém os valores já preenchidos.
 
 ## Testando Localmente
+
+Se você roda o seu próprio Securo, coloque o plugin numa [pasta no seu servidor](/pt-BR/docs/features/plugins#plugins-de-uma-pasta-no-seu-servidor): cada edição é oferecida como atualização, e o `repository` pode ficar fora do manifesto até você publicar.
 
 Você não precisa publicar nada para testar o seu plugin. O repositório [`securo-finance/plugins`](https://github.com/securo-finance/plugins) tem o `build_index.py`, que monta um catálogo a partir de pastas de plugin no seu disco (Python 3.11+, sem dependências):
 

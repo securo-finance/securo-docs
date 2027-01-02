@@ -70,7 +70,7 @@ On top of the [usual fields](/docs/features/plugins/authoring#the-manifest):
 | `key` | Required, stable across versions |
 | `name`, `description` | Shown when setting up a connection |
 | `auth` | `credentials` (a form), `oauth` (sign in at the service) or `none` |
-| `fields` | The form: each field has `key`, `label`, `secret` (default `false`), `required` (default `true`) and `type` (`text`, the default, or `file`) |
+| `fields` | The form: each field has `key`, `label`, `secret` (default `false`), `required` (default `true`) and `type` (`text`, the default, `file` or `choice`) |
 | `sync_minutes` | Optional, 15 to 10080. Securo calls `sync` this often |
 | `routines` | Optional, up to 10. Work that runs on its own schedule, apart from `sync` (see [Routines](#routines)) |
 
@@ -79,6 +79,27 @@ Secret fields are stored encrypted and passed only to your plugin. Other fields 
 #### File fields
 
 A field with `"type": "file"` asks for a file when the connection is set up: a key bundle, a client certificate, a mapping the person prepared. `accept` lists the extensions it takes (such as `[".pem", ".pdf"]`, up to 10) and `max_kb` caps its size (512 by default, up to 2048). Your plugin gets it in `context.secrets` (when the field is `secret`) or `context.config` as `{"name": ..., "content": ...}`, with the content in base64. Securo never shows the content again: a file in a settings field shows as its name and size, a secret one only as set. Saving the form again without picking a file keeps the one already there.
+
+#### Choice fields
+
+A field with `"type": "choice"` shows a dropdown:
+
+```json
+{
+  "key": "accounts",
+  "label": "Accounts to sync",
+  "type": "choice",
+  "default": "all",
+  "options": [
+    { "value": "all", "label": "All accounts" },
+    { "value": "business", "label": "Business only" }
+  ]
+}
+```
+
+`options` takes 1 to 100 entries, each with a unique `value` and a `label` that can be translated. Your plugin gets the `value` in `context.config`. The optional `default` only preselects an option in the form: connections that already exist don't get it, so handle a missing value. An optional field also offers **None**. A choice can't be `secret`.
+
+Securo refuses a value that isn't on the list, on save and before every call. If you remove an option, the connections that use it stop until someone chooses again. Set `min_securo_version` to `0.31.0` or newer, since an older Securo can't read the manifest.
 
 #### Routines
 
@@ -204,13 +225,57 @@ Called each time someone opens a tab for one of the plugin's [code reports](/doc
 
 Two inputs cover investments. `assets` is every holding, archived and sold ones included, and `asset_transactions` is every buy, sell and split, in the order Securo replays them. Both ignore the report's period, because an average cost needs every trade since the first buy. Units and unit prices come as decimal strings and money in cents. In a workspace with the assets module off, both lists are empty.
 
-Return a view: a list of `blocks` laid on a 12-column grid by their `width`. Blocks are `kpi`, `chart`, `heatmap`, `treemap`, `sankey`, `waterfall`, `progress`, `table` and `text`. A view is data only (no HTML, script, style or URL, colors as `#RRGGBB`) and is checked against the [limits of a plugin report](/docs/features/plugins/authoring#limits-of-a-plugin-report) before anyone sees it. An exception or a view that doesn't pass shows on the tab as a failure (502).
+Return a view: a list of `blocks` laid on a 12-column grid by their `width`. Blocks are `kpi`, `chart`, `heatmap`, `treemap`, `sankey`, `waterfall`, `progress`, `table`, `text` and `custom` (see [Custom widgets](#custom-widgets)). A view is data only (no HTML, style or URL, no script outside a `custom` block, colors as `#RRGGBB`) and is checked against the [limits of a plugin report](/docs/features/plugins/authoring#limits-of-a-plugin-report) before anyone sees it. An exception or a view that doesn't pass shows on the tab as a failure (502).
 
 ### `widget(params, context)`
 
 Called each time the dashboard loads one of the plugin's [code widgets](/docs/features/plugins/authoring#widgets), or its data changes. `params` is the same as for `report`, with `widget` (the widget's key) in place of `report`, and `start_date` and `end_date` set by the widget's `period` from the month on screen. Return a view, with the same blocks and limits; it's drawn inside the widget's card, where the blocks lose their own frame and stack when the card is narrow. A failure shows in the card with a retry.
 
+### Custom widgets
+
+A widget or a report can also be drawn by a script of yours, so people can type, move a slider and see the answer change at once. Name the script in the manifest's `view_scripts`:
+
+```json
+"min_securo_version": "0.31.0",
+"view_scripts": {
+  "split": { "path": "split.js", "libraries": ["securo-ui@1"] }
+}
+```
+
+Then return a `custom` block from `widget` or `report`, at most 4 in a view:
+
+| Key | Description |
+|-----|-------------|
+| `script` | Required. Which of the `view_scripts` draws it |
+| `fallback` | Required. The plain version, an ordinary block. People see it when values are hidden, under **View as data** and when the script fails; the Android app and access tokens always get it |
+| `data` | What the script starts from: any JSON, up to 256 KB |
+| `height` | 40 to 800 pixels, 240 by default: the room kept until the script has drawn |
+
+The script is plain JavaScript, up to 256 KB, written with React and Securo's own components (button, label, text field, amount field, list and slider). It runs in the reader's browser with no access to the page, the session or the network, and the install preview says so. What it can't work out there it asks your Python code, with an [action](#actions). An older Securo can't read a manifest with `view_scripts` or `actions`, so `min_securo_version` must be at least `0.31.0`.
+
+The [custom widgets guide](https://github.com/securo-finance/securo/blob/main/docs/plugins/custom-widgets.md) has the components, the limits and a build for JSX. [`examples/plugins/savings-time`](https://github.com/securo-finance/securo/tree/main/examples/plugins/savings-time) is a small plugin to copy, and [`examples/plugins/price-check`](https://github.com/securo-finance/securo/tree/main/examples/plugins/price-check) is one with an action.
+
+### Actions
+
+An action lets a custom widget ask your code on the server for what the browser doesn't have, such as a balance as it is right now or an answer from a host you declared. List what can be asked in the manifest:
+
+```json
+"api_scopes": [{ "scope": "accounts:read", "purpose": "The balance of the account you pick." }],
+"actions": [
+  { "key": "check", "name": "Work out what a price leaves in an account", "inputs": ["accounts"] }
+]
+```
+
+The owner sees each `name` before installing. `inputs` are those of a code report, each covered by `api_scopes`, except `transactions`, because an action has no period. In the script, `run('check', { account, price })` gives a promise. On the server, the `action(params, context)` method gets the key in `params["action"]`, what the script sent in `params["args"]` and the inputs in `params["data"]`, and returns any JSON. Check `args`, since it comes from a browser.
+
+- An action runs only after something the person did in the widget (a click, Enter, a changed field), once for each, within five seconds. It can't run when the widget opens or from a timer
+- It only answers: it gets no access token and changes nothing in Securo. Viewers can run it too, so don't change anything at an outside service either
+- To tell the reader about something they can put right, raise an exception of a class named `Refused`: its text shows as you wrote it, up to 500 characters. Any other error shows a sentence of Securo's own
+- It can take 64 KB in, 256 KB back and 15 seconds, waiting included. One person can have three actions of a plugin under way
+
 ## Testing Locally
+
+The quickest way is a [folder on your server](/docs/features/plugins#plugins-from-a-folder-on-your-server): each edit is offered as an update, with no catalog to build. To test through a catalog instead:
 
 Build a catalog from your plugin folder as in [Testing locally](/docs/features/plugins/authoring#testing-locally). The catalog copies your code and records its checksum. Then start Securo with the runner:
 

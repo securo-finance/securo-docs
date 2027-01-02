@@ -70,7 +70,7 @@ Além dos [campos de sempre](/pt-BR/docs/features/plugins/authoring#o-manifesto)
 | `key` | Obrigatório, estável entre versões |
 | `name`, `description` | Mostrados ao configurar uma conexão |
 | `auth` | `credentials` (um formulário), `oauth` (login no serviço) ou `none` |
-| `fields` | O formulário: cada campo tem `key`, `label`, `secret` (padrão `false`), `required` (padrão `true`) e `type` (`text`, o padrão, ou `file`) |
+| `fields` | O formulário: cada campo tem `key`, `label`, `secret` (padrão `false`), `required` (padrão `true`) e `type` (`text`, o padrão, `file` ou `choice`) |
 | `sync_minutes` | Opcional, de 15 a 10080. O Securo chama `sync` nesse intervalo |
 | `routines` | Opcional, até 10. Trabalhos que rodam no próprio agendamento, à parte do `sync` (veja [Rotinas](#rotinas)) |
 
@@ -79,6 +79,27 @@ Campos secretos ficam criptografados e só são passados para o seu plugin. Os o
 #### Campos de arquivo
 
 Um campo com `"type": "file"` pede um arquivo na hora de configurar a conexão: um pacote de chaves, um certificado de cliente, um mapeamento que a pessoa preparou. `accept` lista as extensões aceitas (como `[".pem", ".pdf"]`, até 10) e `max_kb` limita o tamanho (512 por padrão, até 2048). O seu plugin recebe o arquivo em `context.secrets` (quando o campo é `secret`) ou em `context.config` como `{"name": ..., "content": ...}`, com o conteúdo em base64. O Securo nunca mostra o conteúdo de novo: um arquivo num campo de configuração aparece com nome e tamanho, e um secreto só como definido. Salvar o formulário de novo sem escolher arquivo mantém o que já estava lá.
+
+#### Campos de escolha
+
+Um campo com `"type": "choice"` mostra uma lista de opções:
+
+```json
+{
+  "key": "accounts",
+  "label": "Contas para sincronizar",
+  "type": "choice",
+  "default": "all",
+  "options": [
+    { "value": "all", "label": "Todas as contas" },
+    { "value": "business", "label": "Só empresa" }
+  ]
+}
+```
+
+`options` aceita de 1 a 100 entradas, cada uma com um `value` único e um `label` que pode ser traduzido. O seu plugin recebe o `value` em `context.config`. O `default`, opcional, só deixa uma opção pré-selecionada no formulário: as conexões que já existem não o recebem, então trate a falta do valor. Um campo opcional também oferece **Nenhuma**. Uma escolha não pode ser `secret`.
+
+O Securo recusa um valor que não está na lista, ao salvar e antes de cada chamada. Se você remover uma opção, as conexões que a usam param até alguém escolher de novo. Defina `min_securo_version` como `0.31.0` ou mais novo, já que um Securo mais antigo não consegue ler o manifesto.
 
 #### Rotinas
 
@@ -204,13 +225,57 @@ Chamado toda vez que alguém abre a aba de um dos [relatórios com código](/pt-
 
 Duas entradas cobrem os investimentos. `assets` traz todos os ativos, inclusive os arquivados e vendidos, e `asset_transactions` traz toda compra, venda e desdobramento, na ordem em que o Securo os refaz. As duas ignoram o período do relatório, porque um preço médio precisa de todas as operações desde a primeira compra. Quantidades e preços unitários vêm como texto decimal e dinheiro em centavos. Num workspace com o módulo de ativos desligado, as duas listas vêm vazias.
 
-Devolva uma view: uma lista de `blocks` dispostos numa grade de 12 colunas pela `width` de cada um. Os blocos são `kpi`, `chart`, `heatmap`, `treemap`, `sankey`, `waterfall`, `progress`, `table` e `text`. Uma view é só dados (sem HTML, script, estilo ou URL, cores em `#RRGGBB`) e é checada contra os [limites de um relatório de plugin](/pt-BR/docs/features/plugins/authoring#limites-de-um-relatório-de-plugin) antes de alguém vê-la. Uma exceção ou uma view que não passa aparece na aba como falha (502).
+Devolva uma view: uma lista de `blocks` dispostos numa grade de 12 colunas pela `width` de cada um. Os blocos são `kpi`, `chart`, `heatmap`, `treemap`, `sankey`, `waterfall`, `progress`, `table`, `text` e `custom` (veja [Widgets próprios](#widgets-próprios)). Uma view é só dados (sem HTML, estilo ou URL, sem script fora de um bloco `custom`, cores em `#RRGGBB`) e é checada contra os [limites de um relatório de plugin](/pt-BR/docs/features/plugins/authoring#limites-de-um-relatório-de-plugin) antes de alguém vê-la. Uma exceção ou uma view que não passa aparece na aba como falha (502).
 
 ### `widget(params, context)`
 
 Chamado toda vez que o dashboard carrega um dos [widgets com código](/pt-BR/docs/features/plugins/authoring#widgets) do plugin, ou quando os dados dele mudam. `params` é o mesmo de `report`, com `widget` (a chave do widget) no lugar de `report`, e `start_date` e `end_date` definidos pelo `period` do widget a partir do mês na tela. Devolva uma view, com os mesmos blocos e limites; ela é desenhada dentro do card do widget, onde os blocos perdem a moldura própria e se empilham quando o card é estreito. Uma falha aparece no card com a opção de tentar de novo.
 
+### Widgets próprios
+
+Um widget ou um relatório também pode ser desenhado por um script seu, para a pessoa digitar, mover um controle e ver a resposta mudar na hora. Dê um nome ao script em `view_scripts`, no manifesto:
+
+```json
+"min_securo_version": "0.31.0",
+"view_scripts": {
+  "split": { "path": "split.js", "libraries": ["securo-ui@1"] }
+}
+```
+
+Depois devolva um bloco `custom` em `widget` ou `report`, no máximo 4 por view:
+
+| Chave | Descrição |
+|-------|-----------|
+| `script` | Obrigatório. Qual dos `view_scripts` o desenha |
+| `fallback` | Obrigatório. A versão simples, um bloco comum. As pessoas a veem quando os valores estão ocultos, em **Ver como dados** e quando o script falha; o app Android e os tokens de acesso sempre a recebem |
+| `data` | O ponto de partida do script: qualquer JSON, até 256 KB |
+| `height` | De 40 a 800 pixels, 240 por padrão: o espaço reservado até o script desenhar |
+
+O script é JavaScript puro, até 256 KB, escrito com React e com os componentes do próprio Securo (botão, rótulo, campo de texto, campo de valor, lista e controle deslizante). Ele roda no navegador de quem vê, sem acesso à página, à sessão nem à rede, e a prévia da instalação avisa disso. O que ele não consegue calcular ali, pede ao seu código Python com uma [ação](#ações). Um Securo mais antigo não consegue ler um manifesto com `view_scripts` ou `actions`, então `min_securo_version` precisa ser pelo menos `0.31.0`.
+
+O [guia de widgets próprios](https://github.com/securo-finance/securo/blob/main/docs/plugins/custom-widgets.md) (em inglês) traz os componentes, os limites e um build para JSX. [`examples/plugins/savings-time`](https://github.com/securo-finance/securo/tree/main/examples/plugins/savings-time) é um plugin pequeno para copiar, e [`examples/plugins/price-check`](https://github.com/securo-finance/securo/tree/main/examples/plugins/price-check) é um com uma ação.
+
+### Ações
+
+Com uma ação, um widget próprio pede ao seu código no servidor o que o navegador não tem, como o saldo neste momento ou a resposta de um host que você declarou. Liste no manifesto o que pode ser pedido:
+
+```json
+"api_scopes": [{ "scope": "accounts:read", "purpose": "The balance of the account you pick." }],
+"actions": [
+  { "key": "check", "name": "Work out what a price leaves in an account", "inputs": ["accounts"] }
+]
+```
+
+O dono vê cada `name` antes de instalar. Os `inputs` são os mesmos de um relatório com código, cada um coberto por `api_scopes`, menos `transactions`, porque uma ação não tem período. No script, `run('check', { account, price })` devolve uma promise. No servidor, o método `action(params, context)` recebe a chave em `params["action"]`, o que o script enviou em `params["args"]` e as entradas em `params["data"]`, e devolve qualquer JSON. Confira o `args`, porque ele vem de um navegador.
+
+- Uma ação só roda depois de algo que a pessoa fez no widget (um clique, Enter, um campo alterado), uma vez para cada gesto, em até cinco segundos. Ela não roda quando o widget abre nem por um timer
+- Ela só responde: não recebe token de acesso e não muda nada no Securo. Quem só visualiza também pode usá-la, então não mude nada num serviço externo
+- Para avisar de algo que a pessoa pode corrigir, lance uma exceção de uma classe chamada `Refused`: o texto aparece como você escreveu, até 500 caracteres. Qualquer outro erro mostra uma frase do próprio Securo
+- Ela aceita 64 KB de entrada, 256 KB de resposta e 15 segundos, contando a espera. Cada pessoa pode ter três ações de um plugin em andamento
+
 ## Testando Localmente
+
+O jeito mais rápido é uma [pasta no seu servidor](/pt-BR/docs/features/plugins#plugins-de-uma-pasta-no-seu-servidor): cada edição é oferecida como atualização, sem montar catálogo. Para testar por um catálogo:
 
 Monte um catálogo a partir da pasta do seu plugin como em [Testando localmente](/pt-BR/docs/features/plugins/authoring#testando-localmente). O catálogo copia o seu código e registra o checksum dele. Depois inicie o Securo com o runner:
 
